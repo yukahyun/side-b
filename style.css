@@ -67,6 +67,8 @@ body.on-home .grain{opacity:0;transition:opacity .4s}
 #grid .stamp.printed,.flyslide .stamp.printed{white-space:pre-line;font-size:4.1cqw;letter-spacing:.22em;line-height:1.3;font-weight:600}
 .mount .stamp.printed{white-space:nowrap;font-size:6.8cqw;letter-spacing:.14em}
 .slide,.flyslide{container-type:inline-size}
+.slide.folded{background:none;box-shadow:none;border-radius:0;overflow:visible;left:-4%;top:2%;width:108%;height:96%}
+.slide.folded img{width:100%;height:100%;object-fit:contain;display:block;pointer-events:none}
 .slide:not(.blank):not(.holed) .print.top,.slide:not(.blank):not(.holed) .print.bot{display:none}
 
 /* dark, worn slide paper */

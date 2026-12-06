@@ -198,14 +198,15 @@ function buildGrid() {
 
     const btn = document.createElement('button');
     btn.type = 'button';
-    btn.className = 'slide card-light';
-    btn.style.cssText = wearStyle(k, paperBg);
-    let inner = paper(k) + PRINTS[spot.print];
-    if (id === 'readme') {
+    let inner = '';
+    if (id === 'readme') {                         // a folded note in the same grid paper as the handwritten letter
+      btn.className = 'slide folded';
       btn.setAttribute('aria-label', 'Open read me');
-      btn.classList.add('holed');
-      inner += '<div class="labels stamped" aria-hidden="true"><span>00</span><span>MM/YY</span></div><p class="stamp printed" aria-hidden="true">read me</p>';
+      inner = '<img src="assets/readme-fold.webp" alt="" draggable="false">';
     } else {
+      btn.className = 'slide card-light';
+      btn.style.cssText = wearStyle(k, paperBg);
+      inner = paper(k) + PRINTS[spot.print];
       const c = MEMORIES[id].card;
       btn.setAttribute('aria-label', 'Open memory: ' + MEMORIES[id].title);
       inner += `<div class="labels stamped" aria-hidden="true"><span>${c.num}</span><span>${c.date}</span></div><div class="win"><img src="${c.photo}" alt=""><span class="holo"></span></div><p class="stamp${c.printed ? ' printed' : ''}" aria-hidden="true">${c.stamp}</p>`;
