@@ -127,6 +127,9 @@ const sfx = {
   snap() { const c = audio(); if (!c) return; const t = c.currentTime; [0, .045].forEach((o, k) => { const s = noise(c, .05), f = filtered('bandpass', k ? 2400 : 3600, 1.4), g = c.createGain(); env(g, t + o, k ? .18 : .3, .003, .045); s.connect(f).connect(g).connect(c.destination); s.start(t + o); s.stop(t + o + .06); }); },
   tap() { const c = audio(); if (!c) return; const t = c.currentTime, o = c.createOscillator(), g = c.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(950, t); o.frequency.exponentialRampToValueAtTime(480, t + .05); env(g, t, .12, .004, .07); o.connect(g).connect(c.destination); o.start(t); o.stop(t + .08); },
   whir() { const c = audio(); if (!c) return; const t = c.currentTime, o = c.createOscillator(), lp = filtered('lowpass', 600), g = c.createGain(); o.type = 'triangle'; o.frequency.setValueAtTime(50, t); o.frequency.exponentialRampToValueAtTime(190, t + 1.1); env(g, t, .05, .25, 1.5); o.connect(lp).connect(g).connect(c.destination); o.start(t); o.stop(t + 1.6); const n = noise(c, 1.5), nf = filtered('lowpass', 900), ng = c.createGain(); env(ng, t, .035, .3, 1.4); n.connect(nf).connect(ng).connect(c.destination); n.start(t); n.stop(t + 1.5); },
+  lightswitch() { const c = audio(); if (!c) return; const t = c.currentTime;
+    [[0, 4200, .55, .012], [.009, 2300, .3, .02]].forEach(([o, fq, v, d]) => { const s = noise(c, d + .02), f = filtered('bandpass', fq, 3), g = c.createGain(); env(g, t + o, v, .001, d); s.connect(f).connect(g).connect(c.destination); s.start(t + o); s.stop(t + o + d + .02); });
+    const os = c.createOscillator(), og = c.createGain(); os.type = 'sine'; os.frequency.setValueAtTime(140, t); os.frequency.exponentialRampToValueAtTime(70, t + .06); env(og, t, .35, .002, .07); os.connect(og).connect(c.destination); os.start(t); os.stop(t + .09); },
   swell() { const c = audio(); if (!c) return; const t = c.currentTime, s = noise(c, 1.6), f = c.createBiquadFilter(), g = c.createGain(); f.type = 'lowpass'; f.frequency.setValueAtTime(300, t); f.frequency.exponentialRampToValueAtTime(1600, t + 1.2); env(g, t, .07, .4, 1.5); s.connect(f).connect(g).connect(c.destination); s.start(t); s.stop(t + 1.6); }
 };
 
@@ -291,6 +294,7 @@ function projector(src) {
         tween = { from, to: target, dur, start: performance.now(), done };
       });
     },
+    dark() { if (tween) { const d = tween.done; tween = null; d(); } Object.assign(st, { so: 0, am: 0, o: Math.max(st.o, .95), v: .4 }); cv.classList.add('lit-dark'); },
     stop() { alive = false; cancelAnimationFrame(raf); if (tween) tween.done(); tween = null; cv.className = 'proj'; g.clearRect(0, 0, W, H); },
   };
   if (activeProj) activeProj.stop();
@@ -445,9 +449,13 @@ async function enterMemory(id, cell, btn, k) {
   $('mem-title').textContent = m.title; $('mem-date').textContent = m.date; $('mem-blurb').textContent = m.blurb;
   setTrack(-1, true);
   await wait(1700);
-  fly.style.transition = 'transform 1.5s cubic-bezier(.5,0,.75,.45), opacity 1.2s ease .25s';
-  fly.style.transform = 'translateY(55vh) rotate(7deg)'; fly.style.opacity = '0';   // the hand lowers the slide
-  const grow = P.to({ l: 0, t: 0, w: vw, h: vh, f: Math.min(vw, vh) * .22, o: .9, b: .6, so: 0, am: 0 }, reduce ? 0 : 3400);
+  // click: the room lights go off. The wall goes black, the slide is gone, only its picture is left glowing
+  sfx.lightswitch();
+  $('veil').classList.add('dark');
+  fly.style.transition = 'none'; fly.style.visibility = 'hidden'; fly.style.display = 'none';
+  P.dark();
+  await wait(reduce ? 0 : 650);
+  const grow = P.to({ l: 0, t: 0, w: vw, h: vh, f: Math.min(vw, vh) * .22, o: 1, b: .6 }, reduce ? 0 : 3400);   // it grows to fill the dark room
   await wait(reduce ? 0 : 2300);
   const h = $('hazy'); h.classList.add('slow', 'on');          // and slowly becomes the place itself
   await wait(450);
@@ -528,9 +536,9 @@ async function exitMemory() {
   $('memory').classList.add('closing');
   await wait(700);
   $('dream').className = 'dream'; if (activeProj) { activeProj.stop(); activeProj = null; }
-  const f = $('fly'); f.style.filter = ''; f.style.visibility = ''; f.style.transition = ''; f.style.transform = ''; f.style.opacity = '';
+  const f = $('fly'); f.style.filter = ''; f.style.visibility = ''; f.style.transition = ''; f.style.transform = ''; f.style.opacity = ''; f.style.display = '';
   $('memory').hidden = true; $('scene').hidden = true; $('scene').classList.remove('loaded');
-  $('veil').classList.remove('on'); $('hazy').className = 'hazy'; $('zoom').className = 'zoom'; $('zoom').removeAttribute('style');
+  $('veil').classList.remove('on', 'dark'); $('hazy').className = 'hazy'; $('zoom').className = 'zoom'; $('zoom').removeAttribute('style');
   $('items').innerHTML = '';
   if (lastBtn) { lastBtn.style.visibility = ''; lastBtn.style.transform = ''; lastBtn.classList.remove('up'); }
   if (lastCell) { delete lastCell.dataset.busy; lastCell.classList.remove('lifted'); }

@@ -157,6 +157,8 @@ body.on-home .grain{opacity:0;transition:opacity .4s}
 .memory.closing{opacity:0}
 .veil{position:absolute;inset:0;background:#fff;opacity:0;transition:opacity .5s ease}
 .veil.on{opacity:1}
+.veil.dark{background:#000;transition:none}
+.proj.lit-dark{mix-blend-mode:normal}
 .flyslide{position:fixed;z-index:6;border-radius:10px;
   transition:transform .8s cubic-bezier(.6,0,.2,1),left .8s cubic-bezier(.6,0,.2,1),top .8s cubic-bezier(.6,0,.2,1),width .8s cubic-bezier(.6,0,.2,1),height .8s cubic-bezier(.6,0,.2,1),box-shadow .8s ease,opacity .9s ease .25s}
 .flyslide.centered{box-shadow:0 40px 70px rgba(60,45,30,.28),0 8px 18px rgba(60,45,30,.16)}
