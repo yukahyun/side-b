@@ -28,6 +28,13 @@ body.on-home .grain{opacity:0;transition:opacity .4s}
   100%{opacity:1;transform:rotate(var(--rot));filter:drop-shadow(.6px 1px .6px rgba(55,42,28,.32)) drop-shadow(1.5px 2.5px 2.5px rgba(55,42,28,.07))}
 }
 @media (prefers-reduced-motion:reduce){.cell{animation:none}}
+.tip{position:fixed;left:0;top:0;z-index:30;pointer-events:none;background:#1c1a19;color:#f4f1ea;font-family:'Helvetica Neue',Arial,sans-serif;font-size:10px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;padding:5px 9px 4px;border-radius:999px;white-space:nowrap;opacity:0;transition:opacity .25s ease,transform .18s cubic-bezier(.2,.8,.2,1);filter:none}
+.tip.on{opacity:1}
+/* while one slide is in focus, the rest of the pile drifts out of focus */
+.scatter .cell{transition:transform .5s cubic-bezier(.3,.7,.2,1),filter .45s ease,opacity .45s ease}
+.scatter.focus .cell:not(.lifted){filter:blur(3.5px) drop-shadow(.6px 1px .6px rgba(55,42,28,.2));opacity:.8}
+.scatter.focus .cell.lifted{transform:rotate(calc(var(--rot) * .35)) scale(1.05)}
+@media (prefers-reduced-motion:reduce){.scatter.focus .cell:not(.lifted){filter:none;opacity:.6}}
 .cell.lifted{filter:drop-shadow(1px 2px 1px rgba(55,42,28,.22)) drop-shadow(6px 12px 14px rgba(55,42,28,.16))}
 .cell.lifted{z-index:9 !important}
 

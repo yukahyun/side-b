@@ -167,6 +167,15 @@ window.addEventListener('load', () => { fitStamps(); setTimeout(fitStamps, 600);
 // tinted film showing through an empty mount's window
 function film() { const f = document.createElement('div'); f.className = 'film'; f.setAttribute('aria-hidden', 'true'); return f; }
 
+const tip = () => $('tip');
+function showTip(cell, text, e) { $('grid').classList.add('focus'); tip().textContent = text; tip().classList.add('on'); moveTip(cell, e); }
+function moveTip(cell, e) {
+  const r = cell.getBoundingClientRect();
+  const x = r.left + r.width / 2 + (e.clientX - (r.left + r.width / 2)) * .25;
+  tip().style.transform = `translate(${x.toFixed(1)}px, ${(r.top - 26).toFixed(1)}px) translate(-50%, -100%)`;
+}
+function hideTip() { $('grid').classList.remove('focus'); tip().classList.remove('on'); }
+
 function buildGrid() {
   const grid = $('grid');
   SCATTER.forEach((spot, k) => {
@@ -233,7 +242,11 @@ function buildGrid() {
       mover.style.transform = `translateY(-10px) perspective(800px) rotateX(${((.5 - y) * 12).toFixed(2)}deg) rotateY(${((x - .5) * 14).toFixed(2)}deg) scale(1.06)`;
       if (holo) holo.style.background = `radial-gradient(circle at ${Math.round(x * 100)}% ${Math.round(y * 100)}%, rgba(255,255,255,.55), rgba(255,255,255,0) 38%)`;
     });
-    cell.addEventListener('pointerleave', reset);
+    cell.addEventListener('pointerleave', () => { reset(); hideTip(); });
+    // hover focus: the rest of the pile goes soft and a small label floats above this one
+    const tipText = id === 'readme' ? 'read me' : MEMORIES[id].title;
+    cell.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse' && !cell.dataset.busy) showTip(cell, tipText, e); });
+    cell.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse' && !cell.dataset.busy) moveTip(cell, e); });
     btn.addEventListener('click', () => {
       if (id === 'readme') openReadme();
       else enterMemory(id, cell, btn, k);
@@ -256,7 +269,7 @@ async function enterMemory(id, cell, btn, k) {
   if (busy) return; busy = true;
   const m = MEMORIES[id]; current = m; lastCell = cell; lastBtn = btn;
   playSwipe();
-  document.body.classList.remove('on-home');
+  document.body.classList.remove('on-home'); hideTip();
   playDream();                                        // starts with 1.4s of quiet, so the swell begins as the card lands
   $('hazy').src = m.background;                       // load the street early so it's ready under the dots
   cell.dataset.busy = '1'; cell.classList.add('lifted');
