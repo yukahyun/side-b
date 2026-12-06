@@ -31,7 +31,7 @@ button{font:inherit;color:inherit}
 .labels.stamped{font-family:'Courier New',Courier,monospace;font-weight:700;letter-spacing:.08em;font-size:14px;opacity:.78;translate:calc(var(--ink-y,0) * -1) var(--ink-x,0)}
 .labels.stamped span{filter:url(#ink)}
 .labels.stamped span:last-child{rotate:calc(var(--ink-r,0deg) * -1);opacity:.85}
-.blank{position:absolute;inset:0;width:100%;height:100%;
+.blank,.slide.holed{position:absolute;inset:0;width:100%;height:100%;
   -webkit-mask:linear-gradient(#000 0 0) 50% 44%/72% 50% no-repeat,linear-gradient(#000 0 0);-webkit-mask-composite:xor;
   mask:linear-gradient(#000 0 0) 50% 44%/72% 50% no-repeat exclude,linear-gradient(#000 0 0)}
 /* printed red mount text */
@@ -39,6 +39,12 @@ button{font:inherit;color:inherit}
 .print.top{top:6%}
 .print.bot{bottom:6%;flex-direction:row;justify-content:center;gap:6px;font-size:8.5px;letter-spacing:.06em;font-weight:600}
 .print.top b{font-family:Georgia,serif;font-size:17px;font-weight:700}
+.print.top.low{top:14.5%}
+.print.top b.soon{font-family:"Helvetica Neue",Arial,sans-serif;font-size:11px;letter-spacing:.16em;font-weight:700}
+.mount{position:absolute;left:6%;top:6%;width:88%;height:88%;transition:transform .5s cubic-bezier(.3,.7,.2,1);transform-style:preserve-3d}
+.mount .slide{left:0;top:0;width:100%;height:100%}
+.film{position:absolute;left:14%;right:14%;top:22%;height:50%;background:linear-gradient(165deg,rgba(80,66,54,.16),rgba(45,37,30,.26));pointer-events:none}
+.mount>.film{pointer-events:auto;cursor:pointer}
 .print.top span{font-size:8px;letter-spacing:.22em;font-weight:600}
 .print.flip{transform:rotate(180deg);top:auto;bottom:6%}
 .print.lines{flex-direction:column;align-items:flex-start;left:14%;font-weight:600;letter-spacing:.04em}
@@ -46,7 +52,7 @@ button{font:inherit;color:inherit}
 .print.edge{left:auto;right:1.5%;top:50%;transform:translate(50%,-50%) rotate(90deg);transform-origin:center;white-space:nowrap;font-size:7.5px;letter-spacing:.18em;font-weight:600;opacity:.8;width:auto}
 .stamp.printed,.card-light .stamp.printed{text-transform:uppercase;font-family:'Helvetica Neue',Arial,sans-serif;font-weight:600;font-size:15px;letter-spacing:.14em;color:#D24E66;filter:url(#ink);opacity:var(--ink-a,.85);transform:translateY(-50%) rotate(var(--ink-r,0deg));translate:var(--ink-x,0) 0}
 .flyslide .stamp.printed{font-size:19px}
-.slide:not(.blank) .print.top,.slide:not(.blank) .print.bot{display:none}
+.slide:not(.blank):not(.holed) .print.top,.slide:not(.blank):not(.holed) .print.bot{display:none}
 
 /* dark, worn slide paper */
 .card-dark{background:#1F1D1C;color:#EFE8DC;overflow:hidden;
@@ -183,6 +189,7 @@ button{font:inherit;color:inherit}
   .scatter{height:175vw;--card:46vw}
   .print.top span,.print.bot,.print.lines{font-size:6px}
   .print.top b{font-size:12px}
+  .print.top b.soon{font-size:8.5px}
   .cell{left:calc(var(--mx) - var(--card) / 2);top:calc(var(--my) - var(--card) / 2);transform:rotate(var(--mr))}
   .cell.desk-only{display:none}
   .scatter .labels{font-size:10px;top:5%}

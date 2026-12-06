@@ -72,9 +72,9 @@ function wearStyle(k, bg) {
          `--ink-x:${w.ink[0]}px;--ink-y:${w.ink[1]}px;--ink-r:${w.ink[2]}deg;--ink-a:${w.ink[3]}`;
 }
 const PRINTS = {
-  color:   '<div class="print top"><b>Color</b><span>TRANSPARENCY</span></div><div class="print bot"><i class="arrow"></i><span>THIS SIDE<br>TOWARD SCREEN</span></div>',
+  color:   '<div class="print top low"><b class="soon">COMING SOON</b></div><div class="print bot"><i class="arrow"></i><span>THIS SIDE<br>TOWARD SCREEN</span></div>',
   project: '<div class="print top flip"><span>PROJECT FROM THIS SIDE</span><span>PROJETER DE CE CÔTÉ</span></div>',
-  subject: '<div class="print top"><span>PROJECT FROM THIS SIDE</span><span>PROJETER DE CE CÔTÉ</span></div><div class="print bot lines"><span>SUBJECT ____________</span><span>DATE _______________</span></div>',
+  subject: '<div class="print top low"><span>PROJECT FROM THIS SIDE</span></div><div class="print bot lines"><span>SUBJECT ____________</span><span>DATE _______________</span></div>',
   side:    '<div class="print edge"><span>THIS SIDE TOWARD SCREEN</span></div>',
   plain:   '',
 };
@@ -164,6 +164,9 @@ window.addEventListener('resize', fitStamps);
 if (document.fonts) document.fonts.ready.then(fitStamps);
 window.addEventListener('load', () => { fitStamps(); setTimeout(fitStamps, 600); });
 
+// tinted film showing through an empty mount's window
+function film() { const f = document.createElement('div'); f.className = 'film'; f.setAttribute('aria-hidden', 'true'); return f; }
+
 function buildGrid() {
   const grid = $('grid');
   SCATTER.forEach((spot, k) => {
@@ -179,8 +182,8 @@ function buildGrid() {
       const blank = document.createElement('div');
       blank.className = 'slide card-light blank'; blank.setAttribute('aria-hidden', 'true');
       blank.style.cssText = wearStyle(k, paperBg);
-      blank.innerHTML = paper(k) + PRINTS[spot.print] + `<div class="labels stamped"><span>${spot.num || ''}</span><span>${spot.date || ''}</span></div>`;
-      cell.append(blank); grid.append(cell); return;
+      blank.innerHTML = paper(k) + PRINTS[spot.print] + `<div class="labels stamped"><span>${spot.num || ''}</span><span>MM/YY</span></div>`;
+      cell.append(film(), blank); grid.append(cell); return;
     }
 
     const btn = document.createElement('button');
@@ -190,18 +193,25 @@ function buildGrid() {
     let inner = paper(k) + PRINTS[spot.print];
     if (id === 'readme') {
       btn.setAttribute('aria-label', 'Open read me');
-      inner += '<div class="labels stamped" aria-hidden="true"><span>00</span><span>MM/YY</span></div><div class="win"><img src="assets/readme-photo.jpg" alt="" style="object-position:50% 50%"><span class="holo"></span></div><p class="stamp" aria-hidden="true">behind the moments</p>';
+      btn.classList.add('holed');
+      inner += '<div class="labels stamped" aria-hidden="true"><span>00</span><span>MM/YY</span></div><p class="stamp printed" aria-hidden="true">read me</p>';
     } else {
       const c = MEMORIES[id].card;
       btn.setAttribute('aria-label', 'Open memory: ' + MEMORIES[id].title);
       inner += `<div class="labels stamped" aria-hidden="true"><span>${c.num}</span><span>${c.date}</span></div><div class="win"><img src="${c.photo}" alt=""><span class="holo"></span></div><p class="stamp${c.printed ? ' printed' : ''}" aria-hidden="true">${c.stamp}</p>`;
     }
     btn.innerHTML = inner;
-    cell.append(btn);
+    // a mount with an open window: the film sits behind it and both move together on hover
+    let mover = btn;
+    if (btn.classList.contains('holed')) {
+      mover = document.createElement('div'); mover.className = 'mount';
+      const f = film(); f.addEventListener('click', () => btn.click());
+      mover.append(f, btn); cell.append(mover);
+    } else cell.append(btn);
     grid.append(cell);
 
     const holo = btn.querySelector('.holo');
-    const reset = () => { if (cell.dataset.busy) return; btn.style.transform = ''; btn.classList.remove('up'); cell.classList.remove('lifted'); };
+    const reset = () => { if (cell.dataset.busy) return; mover.style.transform = ''; btn.classList.remove('up'); cell.classList.remove('lifted'); };
     cell.addEventListener('pointermove', (e) => {
       if (cell.dataset.busy || e.pointerType !== 'mouse') return;
       const r = cell.getBoundingClientRect();
@@ -209,7 +219,7 @@ function buildGrid() {
       const y = Math.min(1, Math.max(0, (e.clientY - r.top) / r.height));
       if (!btn.classList.contains('up')) sfx.tick();
       cell.classList.add('lifted'); btn.classList.add('up');
-      btn.style.transform = `translateY(-10px) perspective(800px) rotateX(${((.5 - y) * 12).toFixed(2)}deg) rotateY(${((x - .5) * 14).toFixed(2)}deg) scale(1.06)`;
+      mover.style.transform = `translateY(-10px) perspective(800px) rotateX(${((.5 - y) * 12).toFixed(2)}deg) rotateY(${((x - .5) * 14).toFixed(2)}deg) scale(1.06)`;
       if (holo) holo.style.background = `radial-gradient(circle at ${Math.round(x * 100)}% ${Math.round(y * 100)}%, rgba(255,255,255,.55), rgba(255,255,255,0) 38%)`;
     });
     cell.addEventListener('pointerleave', reset);
