@@ -181,6 +181,74 @@ function moveTip(cell, e) {
 }
 function hideTip() { $('grid').classList.remove('focus'); tip().classList.remove('on'); }
 
+// ---------- projector: a soft rectangle of light that grows, its edges breaking into fine dots ----------
+let activeProj = null;
+function projector(src) {
+  const cv = $('proj'), g = cv.getContext('2d');
+  const W = window.innerWidth, H = window.innerHeight;
+  cv.width = W; cv.height = H; cv.className = 'proj on';
+  const MW = Math.ceil(W / 2), MH = Math.ceil(H / 2);             // the dot mask works at half size, so dots are ~2px
+  const mask = document.createElement('canvas'); mask.width = MW; mask.height = MH;
+  const mg = mask.getContext('2d'), md = mg.createImageData(MW, MH), px = md.data;
+  const thr = new Float32Array(MW * MH); for (let i = 0; i < thr.length; i++) thr[i] = Math.random();
+  const img = new Image(); img.src = src;
+  const st = { l: 0, t: 0, w: 0, h: 0, f: 3, o: 0, b: 1.4 };
+  let raf = 0, alive = true, tween = null;
+  function draw() {
+    g.clearRect(0, 0, W, H);
+    if (!img.complete || !img.naturalWidth || st.w < 2) return;
+    // the picture, fitted the same way as the page background (cover, 50% 62%)
+    const iw = img.naturalWidth, ih = img.naturalHeight, sc = Math.max(st.w / iw, st.h / ih);
+    const sw = st.w / sc, sh = st.h / sc, sx = (iw - sw) * .5, sy = (ih - sh) * .62;
+    g.globalCompositeOperation = 'source-over'; g.globalAlpha = st.o;
+    g.filter = `saturate(.88) contrast(.86) brightness(1.06) blur(${st.b.toFixed(2)}px)`;
+    g.drawImage(img, sx, sy, sw, sh, st.l, st.t, st.w, st.h);
+    g.filter = 'none'; g.globalAlpha = 1;
+    // edge mask: solid inside, dissolving into scattered dots across the feather
+    const l = st.l / 2, t = st.t / 2, r = (st.l + st.w) / 2, b = (st.t + st.h) / 2, f = Math.max(.75, st.f / 2);
+    px.fill(0);
+    const x0 = Math.max(0, Math.floor(l)), x1 = Math.min(MW, Math.ceil(r)), y0 = Math.max(0, Math.floor(t)), y1 = Math.min(MH, Math.ceil(b));
+    for (let y = y0; y < y1; y++) {
+      const dy = Math.min(y + .5 - t, b - y - .5);
+      for (let x = x0; x < x1; x++) {
+        const d = Math.min(dy, x + .5 - l, r - x - .5);
+        if (d <= 0) continue;
+        const s = d / f, i = y * MW + x;
+        px[i * 4 + 3] = s >= 1 ? 255 : (thr[i] < s * s ? 255 : 0);
+      }
+    }
+    mg.putImageData(md, 0, 0);
+    g.globalCompositeOperation = 'destination-in';
+    g.imageSmoothingEnabled = false; g.drawImage(mask, 0, 0, W, H); g.imageSmoothingEnabled = true;
+    g.globalCompositeOperation = 'source-over';
+  }
+  const ease = (x) => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+  function loop(now) {
+    if (!alive) return;
+    if (tween) {
+      const k = tween.dur ? Math.min(1, (now - tween.start) / tween.dur) : 1, e = ease(k);
+      for (const key in tween.to) st[key] = tween.from[key] + (tween.to[key] - tween.from[key]) * e;
+      if (k >= 1) { const done = tween.done; tween = null; done(); }
+    }
+    draw(); raf = requestAnimationFrame(loop);
+  }
+  raf = requestAnimationFrame(loop);
+  const api = {
+    set(r, f, o, b) { Object.assign(st, r, { f, o, b }); },
+    to(target, dur) {
+      return new Promise((done) => {
+        if (tween) tween.done();
+        const from = {}; for (const key in target) from[key] = st[key];
+        tween = { from, to: target, dur, start: performance.now(), done };
+      });
+    },
+    stop() { alive = false; cancelAnimationFrame(raf); if (tween) tween.done(); tween = null; cv.className = 'proj'; g.clearRect(0, 0, W, H); },
+  };
+  if (activeProj) activeProj.stop();
+  activeProj = api;
+  return api;
+}
+
 let landed = 0;
 function buildGrid() {
   const grid = $('grid');
@@ -307,32 +375,29 @@ async function enterMemory(id, cell, btn, k) {
   setRect(fly, C); fly.style.transform = 'rotate(0deg)'; fly.classList.add('centered');
   // the rest of the homepage fades to white as the card flies in
   $('veil').classList.add('on');
+  // the slide is held up to the light: a small rectangle of the place appears on the wall behind it
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const pw0 = S * 1.05, ph0 = pw0 / 1.42;
+  const P = projector(m.background);
+  P.set({ l: C.l + S / 2 - pw0 / 2 - S * .5, t: C.t + S / 2 - ph0 / 2 - S * .36, w: pw0, h: ph0 }, 3, 0, 1.4);
+  P.to({ o: .82 }, 1500);
   await wait(860);
 
-  // timed to the soundtrack. First swell: the slide is held up to the light and its picture
-  // falls, soft and translucent, onto the white wall behind it. Then the card lowers, the
-  // projection slowly grows to fill the room and, on the second swell, becomes the street itself.
+  // timed to the soundtrack: the slide is lowered on the first swell while the projection grows,
+  // its edges breaking into fine dots, until it fills the room and becomes the place itself.
   $('mem-title').textContent = m.title; $('mem-date').textContent = m.date; $('mem-blurb').textContent = m.blurb;
   setTrack(-1, true);
-  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const wr = fly.querySelector('.win').getBoundingClientRect();
-  const pw = Math.max(wr.width, wr.height) * 1.6, ph = pw;          // a square of the place's own background
-  const proj = $('zoom'); proj.src = m.background; proj.className = 'zoom proj';
-  setRect(proj, { l: wr.left + wr.width / 2 - pw / 2 - S * .48, t: wr.top + wr.height / 2 - ph / 2 - S * .3, w: pw, h: ph });
-  void proj.offsetWidth;
-  await wait(300);
-  proj.classList.add('lit');                                   // light comes through the slide
-  await wait(1700);
+  await wait(1300);
   fly.style.transition = 'transform 1.5s cubic-bezier(.5,0,.75,.45), opacity 1.2s ease .25s';
   fly.style.transform = 'translateY(55vh) rotate(7deg)'; fly.style.opacity = '0';   // the hand lowers the slide
-  proj.classList.add('fill');                                  // the picture spreads across the whole wall
-  setRect(proj, { l: 0, t: 0, w: vw, h: vh });
-  await wait(reduce ? 0 : 1900);
+  const grow = P.to({ l: 0, t: 0, w: vw, h: vh, f: Math.min(vw, vh) * .22, o: .9, b: .6 }, reduce ? 0 : 3400);
+  await wait(reduce ? 0 : 2300);
   const h = $('hazy'); h.classList.add('slow', 'on');          // and slowly becomes the place itself
   await wait(450);
   buildItems(m);
   $('scene').hidden = false; void $('scene').offsetWidth; $('scene').classList.add('loaded');
-  await wait(2200);
+  await grow; await wait(1800);
+  P.stop();
   fly.classList.add('gone');
   h.classList.add('dolly');
   $('explore').focus({ preventScroll: true });
@@ -405,7 +470,8 @@ async function exitMemory() {
   sfx.tap(); stopSpotify();
   $('memory').classList.add('closing');
   await wait(700);
-  $('dream').className = 'dream'; const f = $('fly'); f.style.filter = ''; f.style.visibility = ''; f.style.transition = ''; f.style.transform = ''; f.style.opacity = '';
+  $('dream').className = 'dream'; if (activeProj) { activeProj.stop(); activeProj = null; }
+  const f = $('fly'); f.style.filter = ''; f.style.visibility = ''; f.style.transition = ''; f.style.transform = ''; f.style.opacity = '';
   $('memory').hidden = true; $('scene').hidden = true; $('scene').classList.remove('loaded');
   $('veil').classList.remove('on'); $('hazy').className = 'hazy'; $('zoom').className = 'zoom'; $('zoom').removeAttribute('style');
   $('items').innerHTML = '';
