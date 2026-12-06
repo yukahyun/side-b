@@ -29,7 +29,7 @@ const MEMORIES = {
         note: 'we took a bus up the steep, winding mountain road to Jiufen, and arrived just in time to catch the sunset (and snap a million photos)',
         pos: { left: '29%', top: '15%', size: 'min(230px, 32vw)' }, mpos: { left: '16%', top: '24%', size: '30vw' },
         song: { title: 'Bluebird', artist: '落日飛車 Sunset Rollercoaster', cover: 'assets/cover-bluebird.jpg', spotify: 'https://open.spotify.com/track/3jgZYDYIEthcx7BrDOzPCl' } },
-      { name: 'the walking man', img: 'assets/walking-man.webp', label: 'location · bar pine松',
+      { name: 'the walking man', img: 'assets/walking-signal.webp', label: 'location · bar pine松',
         note: "this was without a doubt one of the best bars i've been to. the cocktails were so interesting and well thought out, and the menu design was insanely creative.",
         pos: { left: 'max(79%, calc(50% + 330px))', top: '82%', size: 'min(240px, 32vw)' }, mpos: { left: '75%', top: '86%', size: '34vw' },
         song: { title: 'Vanilla', artist: '落日飛車 Sunset Rollercoaster', cover: 'assets/cover-vanilla.jpg', spotify: 'https://open.spotify.com/track/5GYVRgPzH63t7i0873LwYm' } },
