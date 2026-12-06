@@ -181,6 +181,7 @@ function moveTip(cell, e) {
 }
 function hideTip() { $('grid').classList.remove('focus'); tip().classList.remove('on'); }
 
+let landed = 0;
 function buildGrid() {
   const grid = $('grid');
   SCATTER.forEach((spot, k) => {
@@ -199,7 +200,10 @@ function buildGrid() {
     cell.style.setProperty('--ry', rnd(-65, 65).toFixed(0) + 'deg');
     cell.style.setProperty('--r0', rnd(-90, 90).toFixed(0) + 'deg');
     cell.style.setProperty('--delay', (rnd(0, 380) + k * 70).toFixed(0) + 'ms');
-    cell.style.setProperty('--dur', rnd(2200, 2900).toFixed(0) + 'ms');
+    const dur = rnd(2200, 2900), delay = parseFloat(cell.style.getPropertyValue('--delay'));
+    cell.style.setProperty('--dur', dur.toFixed(0) + 'ms');
+    landed = Math.max(landed, delay + dur);
+    if (!id) cell.classList.add('is-blank');
     const paperBg = PAPERS[k % PAPERS.length];
 
     if (!id) {                                       // an empty mount: printed, numbered, no photo yet
@@ -527,3 +531,4 @@ function setTrack(i, silent) {
 }
 
 buildGrid(); fitStamps();
+setTimeout(() => $('grid').classList.add('settled'), window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : landed + 150);

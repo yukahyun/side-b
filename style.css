@@ -32,6 +32,7 @@ body.on-home .grain{opacity:0;transition:opacity .4s}
 .tip.on{opacity:0}  /* label turned off */
 /* while one slide is in focus, the rest of the pile drifts out of focus */
 .scatter .cell{transition:transform .5s cubic-bezier(.3,.7,.2,1),filter .45s ease,opacity .45s ease}
+.scatter.settled .cell.is-blank{filter:blur(3.5px) drop-shadow(.6px 1px .6px rgba(55,42,28,.2));opacity:.85;transition:filter 1.4s ease,opacity 1.4s ease}
 .scatter.focus .cell:not(.lifted){filter:blur(3.5px) drop-shadow(.6px 1px .6px rgba(55,42,28,.2));opacity:.8}
 .scatter.focus .cell.lifted{transform:rotate(calc(var(--rot) * .35)) scale(1.05)}
 @media (prefers-reduced-motion:reduce){.scatter.focus .cell:not(.lifted){filter:none;opacity:.6}}
