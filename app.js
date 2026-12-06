@@ -7,7 +7,7 @@
    ============================================================ */
 const MEMORIES = {
   taiwan: {
-    card: { num: '01', date: '10.26', stamp: 'last week of summer in taiwan', photo: 'assets/taiwan-photo.jpg' },
+    card: { num: '01', date: '10.26', stamp: 'taiwan trip', printed: true, photo: 'assets/taiwan-photo.jpg' },
     background: 'assets/taiwan-hazy.webp',
     title: 'summer in taiwan',
     date: '10/2026',
@@ -141,7 +141,8 @@ function playSwipe() {
 /* ---------- the sheet ---------- */
 // card labels stay on one line: shrink the handwriting until it fits
 function fitStamps() {
-  const els = [...document.querySelectorAll('#grid .stamp')];
+  document.querySelectorAll('#grid .stamp.printed').forEach(placeStamp);
+  const els = [...document.querySelectorAll('#grid .stamp:not(.printed)')];
   let min = Infinity;
   els.forEach((el) => {
     el.style.fontSize = '';
@@ -193,7 +194,7 @@ function buildGrid() {
     } else {
       const c = MEMORIES[id].card;
       btn.setAttribute('aria-label', 'Open memory: ' + MEMORIES[id].title);
-      inner += `<div class="labels stamped" aria-hidden="true"><span>${c.num}</span><span>${c.date}</span></div><div class="win"><img src="${c.photo}" alt=""><span class="holo"></span></div><p class="stamp" aria-hidden="true">${c.stamp}</p>`;
+      inner += `<div class="labels stamped" aria-hidden="true"><span>${c.num}</span><span>${c.date}</span></div><div class="win"><img src="${c.photo}" alt=""><span class="holo"></span></div><p class="stamp${c.printed ? ' printed' : ''}" aria-hidden="true">${c.stamp}</p>`;
     }
     btn.innerHTML = inner;
     cell.append(btn);
@@ -248,7 +249,7 @@ async function enterMemory(id, cell, btn, k) {
   fly.insertAdjacentHTML('afterbegin', paper(k));
   btn.querySelectorAll('.print').forEach((pr) => fly.append(pr.cloneNode(true)));
   fly.style.background = btn.style.background; fly.style.borderRadius = btn.style.borderRadius;
-  $('fly-num').textContent = m.card.num; $('fly-date').textContent = m.card.date; $('fly-stamp').textContent = m.card.stamp; $('fly-img').src = m.card.photo;
+  $('fly-num').textContent = m.card.num; $('fly-date').textContent = m.card.date; $('fly-stamp').textContent = m.card.stamp; $('fly-stamp').className = 'stamp' + (m.card.printed ? ' printed' : ''); $('fly-img').src = m.card.photo;
   const gs = cell.querySelector('.stamp'); if (gs) { $('fly-stamp').style.fontSize = gs.style.fontSize; $('fly-stamp').style.top = gs.style.top; $('fly-stamp').style.bottom = gs.style.bottom; }
   fly.className = 'flyslide card-light'; fly.style.transition = 'none';
   setRect(fly, { l: br.left + br.width / 2 - bw / 2, t: br.top + br.height / 2 - bh / 2, w: bw, h: bh });
