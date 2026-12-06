@@ -255,6 +255,7 @@ async function enterMemory(id, cell, btn, k) {
   if (busy) return; busy = true;
   const m = MEMORIES[id]; current = m; lastCell = cell; lastBtn = btn;
   playSwipe();
+  document.body.classList.remove('on-home');
   playDream();                                        // starts with 1.4s of quiet, so the swell begins as the card lands
   $('hazy').src = m.background;                       // load the street early so it's ready under the dots
   cell.dataset.busy = '1'; cell.classList.add('lifted');
@@ -364,6 +365,7 @@ async function dreamIn(src) {
 
 async function exitMemory() {
   stopDream();
+  document.body.classList.add('on-home');
   if (busy) return; busy = true;
   sfx.tap(); stopSpotify();
   $('memory').classList.add('closing');
