@@ -187,39 +187,68 @@ function projector(src) {
   const cv = $('proj'), g = cv.getContext('2d');
   const W = window.innerWidth, H = window.innerHeight;
   cv.width = W; cv.height = H; cv.className = 'proj on';
-  const MW = Math.ceil(W / 2), MH = Math.ceil(H / 2);             // the dot mask works at half size, so dots are ~2px
+  const MW = W, MH = H;                                           // the dot mask is full size: single-pixel dots
   const mask = document.createElement('canvas'); mask.width = MW; mask.height = MH;
-  const mg = mask.getContext('2d'), md = mg.createImageData(MW, MH), px = md.data;
+  const mg = mask.getContext('2d');
   const thr = new Float32Array(MW * MH); for (let i = 0; i < thr.length; i++) thr[i] = Math.random();
   const img = new Image(); img.src = src;
-  const st = { l: 0, t: 0, w: 0, h: 0, f: 3, o: 0, b: 1.4 };
+  // the picture is softened and colour-graded once, up front, so each frame only has to place it
+  let pre = null;
+  const prep = () => {
+    const sc = Math.min(1, 1600 / img.naturalWidth);
+    pre = document.createElement('canvas'); pre.width = Math.round(img.naturalWidth * sc); pre.height = Math.round(img.naturalHeight * sc);
+    const pg = pre.getContext('2d'); pg.filter = 'saturate(.88) contrast(.86) brightness(1.06) blur(1px)'; pg.drawImage(img, 0, 0, pre.width, pre.height);
+  };
+  if (img.complete && img.naturalWidth) prep(); else img.onload = prep;
+  let strip = null;                                               // reused pixel buffer for the dotted edges
+  const st = { l: 0, t: 0, w: 0, h: 0, f: 3, o: 0, b: 1.4, v: 1 };
   let raf = 0, alive = true, tween = null;
   function draw() {
     g.clearRect(0, 0, W, H);
-    if (!img.complete || !img.naturalWidth || st.w < 2) return;
+    if (!pre || st.w < 2) return;
     // the picture, fitted the same way as the page background (cover, 50% 62%)
-    const iw = img.naturalWidth, ih = img.naturalHeight, sc = Math.max(st.w / iw, st.h / ih);
+    const iw = pre.width, ih = pre.height, sc = Math.max(st.w / iw, st.h / ih);
     const sw = st.w / sc, sh = st.h / sc, sx = (iw - sw) * .5, sy = (ih - sh) * .62;
     g.globalCompositeOperation = 'source-over'; g.globalAlpha = st.o;
-    g.filter = `saturate(.88) contrast(.86) brightness(1.06) blur(${st.b.toFixed(2)}px)`;
-    g.drawImage(img, sx, sy, sw, sh, st.l, st.t, st.w, st.h);
+    if (st.b > 1.4) g.filter = `blur(${(st.b - 1).toFixed(2)}px)`;    // extra blur only while it's still small and focusing
+    g.drawImage(pre, sx, sy, sw, sh, st.l, st.t, st.w, st.h);
     g.filter = 'none'; g.globalAlpha = 1;
-    // edge mask: solid inside, dissolving into scattered dots across the feather
-    const l = st.l / 2, t = st.t / 2, r = (st.l + st.w) / 2, b = (st.t + st.h) / 2, f = Math.max(.75, st.f / 2);
-    px.fill(0);
+    // a soft hot spot: light is brightest in the middle and falls off toward the edges
+    g.globalCompositeOperation = 'source-atop';
+    const cx = st.l + st.w / 2, cy = st.t + st.h / 2, rr = Math.hypot(st.w, st.h) / 2;
+    const hot = g.createRadialGradient(cx, cy, rr * .15, cx, cy, rr);
+    hot.addColorStop(0, 'rgba(255,246,228,.10)'); hot.addColorStop(1, `rgba(70,55,40,${(.22 * st.v).toFixed(3)})`);
+    g.fillStyle = hot; g.fillRect(st.l, st.t, st.w, st.h);
+    // edge mask: solid inside, breaking into many fine dots across the feather
+    const l = st.l, t = st.t, r = st.l + st.w, b = st.t + st.h, f = Math.max(1, st.f);
+    mg.clearRect(0, 0, MW, MH);
+    mg.fillStyle = '#000';
+    if (r - l > 2 * f && b - t > 2 * f) mg.fillRect(Math.ceil(l + f), Math.ceil(t + f), Math.floor(r - l - 2 * f), Math.floor(b - t - 2 * f));
     const x0 = Math.max(0, Math.floor(l)), x1 = Math.min(MW, Math.ceil(r)), y0 = Math.max(0, Math.floor(t)), y1 = Math.min(MH, Math.ceil(b));
-    for (let y = y0; y < y1; y++) {
-      const dy = Math.min(y + .5 - t, b - y - .5);
-      for (let x = x0; x < x1; x++) {
-        const d = Math.min(dy, x + .5 - l, r - x - .5);
-        if (d <= 0) continue;
-        const s = d / f, i = y * MW + x;
-        px[i * 4 + 3] = s >= 1 ? 255 : (thr[i] < s * s ? 255 : 0);
+    const band = (bx0, by0, bx1, by1) => {
+      bx0 = Math.max(bx0, x0); by0 = Math.max(by0, y0); bx1 = Math.min(bx1, x1); by1 = Math.min(by1, y1);
+      const bw = bx1 - bx0, bh = by1 - by0; if (bw <= 0 || bh <= 0) return;
+      if (!strip || strip.width < bw || strip.height < bh) strip = mg.createImageData(Math.max(bw, strip ? strip.width : 0), Math.max(bh, strip ? strip.height : 0));
+      const id = strip, d = id.data, SW = id.width;
+      d.fill(0, 0, SW * bh * 4);
+      for (let y = by0; y < by1; y++) {
+        const dy = Math.min(y + .5 - t, b - y - .5);
+        for (let x = bx0; x < bx1; x++) {
+          const dd = Math.min(dy, x + .5 - l, r - x - .5);
+          if (dd <= 0) continue;
+          const sN = dd / f, o = ((y - by0) * SW + (x - bx0)) * 4 + 3;
+          if (sN >= 1 || thr[y * MW + x] < Math.sqrt(sN) * sN ** .05) d[o] = 255;   // dense inside, thinning toward the edge
+        }
       }
-    }
-    mg.putImageData(md, 0, 0);
+      mg.putImageData(id, bx0, by0, 0, 0, bw, bh);
+    };
+    const fi = Math.ceil(f) + 1;
+    band(x0, y0, x1, Math.ceil(t) + fi);                   // top
+    band(x0, Math.floor(b) - fi, x1, y1);                  // bottom
+    band(x0, Math.ceil(t) + fi, Math.ceil(l) + fi, Math.floor(b) - fi);   // left
+    band(Math.floor(r) - fi, Math.ceil(t) + fi, x1, Math.floor(b) - fi);  // right
     g.globalCompositeOperation = 'destination-in';
-    g.imageSmoothingEnabled = false; g.drawImage(mask, 0, 0, W, H); g.imageSmoothingEnabled = true;
+    g.drawImage(mask, 0, 0);
     g.globalCompositeOperation = 'source-over';
   }
   const ease = (x) => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
@@ -379,8 +408,16 @@ async function enterMemory(id, cell, btn, k) {
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const pw0 = S * 1.05, ph0 = pw0 / 1.42;
   const P = projector(m.background);
-  P.set({ l: C.l + S / 2 - pw0 / 2 - S * .5, t: C.t + S / 2 - ph0 / 2 - S * .36, w: pw0, h: ph0 }, 3, 0, 1.4);
-  P.to({ o: .82 }, 1500);
+  const pl = C.l + S / 2 - pw0 / 2 - S * .5, pt = C.t + S / 2 - ph0 / 2 - S * .36;
+  P.set({ l: pl + 26, t: pt + 18, w: pw0 * .96, h: ph0 * .96 }, 4, 0, 7);
+  (async () => {
+    if (reduce) { await P.to({ l: pl, t: pt, w: pw0, h: ph0, o: .82, b: 1.4 }, 0); return; }
+    await P.to({ o: .34, b: 6 }, 160);                        // the light catches the slide, flickering
+    await P.to({ o: .14 }, 110);
+    await P.to({ o: .55, b: 5 }, 220);
+    await P.to({ o: .42 }, 120);
+    await P.to({ l: pl, t: pt, w: pw0, h: ph0, o: .82, b: 1.3 }, 1500);   // it drifts with the hand and comes into focus
+  })();
   await wait(860);
 
   // timed to the soundtrack: the slide is lowered on the first swell while the projection grows,
