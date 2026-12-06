@@ -424,27 +424,27 @@ async function enterMemory(id, cell, btn, k) {
   setRect(fly, C); fly.style.transform = 'rotate(0deg)'; fly.classList.add('centered');
   // the rest of the homepage fades to white as the card flies in
   $('veil').classList.add('on');
+  await wait(860);
   // the slide is held up to the light: a small rectangle of the place appears on the wall behind it
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const pw0 = S * 1.05, ph0 = pw0 / 1.42;
   const P = projector(m.background);
   const pl = C.l + S / 2 - pw0 / 2 - S * .5, pt = C.t + S / 2 - ph0 / 2 - S * .36;
-  P.set({ l: pl + 26, t: pt + 18, w: pw0 * .96, h: ph0 * .96 }, 4, 0, 7);
+  P.set({ l: pl + 26, t: pt + 18, w: pw0 * .96, h: ph0 * .96 }, .5, 0, 7);   // crisp edges to begin with
   (async () => {
     if (reduce) { await P.to({ l: pl, t: pt, w: pw0, h: ph0, o: .82, b: 1.4, so: .3, am: .08 }, 0); return; }
     await P.to({ o: .34, b: 6, so: .12, am: .03 }, 160);      // the light catches the slide, flickering
     await P.to({ o: .14, so: .05, am: .01 }, 110);
     await P.to({ o: .55, b: 5, so: .2, am: .05 }, 220);
     await P.to({ o: .42, so: .16, am: .04 }, 120);
-    await P.to({ l: pl, t: pt, w: pw0, h: ph0, o: .82, b: 1.3, so: .3, am: .08 }, 1500);   // it drifts with the hand and comes into focus
+    await P.to({ l: pl, t: pt, w: pw0, h: ph0, o: .82, b: 1.3, so: .3, am: .08 }, 1100);   // it drifts with the hand and comes into focus
   })();
-  await wait(860);
 
   // timed to the soundtrack: the slide is lowered on the first swell while the projection grows,
   // its edges breaking into fine dots, until it fills the room and becomes the place itself.
   $('mem-title').textContent = m.title; $('mem-date').textContent = m.date; $('mem-blurb').textContent = m.blurb;
   setTrack(-1, true);
-  await wait(1300);
+  await wait(1700);
   fly.style.transition = 'transform 1.5s cubic-bezier(.5,0,.75,.45), opacity 1.2s ease .25s';
   fly.style.transform = 'translateY(55vh) rotate(7deg)'; fly.style.opacity = '0';   // the hand lowers the slide
   const grow = P.to({ l: 0, t: 0, w: vw, h: vh, f: Math.min(vw, vh) * .22, o: .9, b: .6, so: 0, am: 0 }, reduce ? 0 : 3400);
