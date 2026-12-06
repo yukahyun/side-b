@@ -45,15 +45,32 @@ const MEMORIES = {
 // blank mounts (id null) are empty slides waiting for future memories.
 const PAPERS = ['#F6F3EC', '#EDE6D6', '#F9F8F4', '#E8E6E1', '#F3EEE3', '#E4DED2', '#F7F4EE', '#ECE9E3'];
 const SCATTER = [
-  { id: null,     x: 13, y: 20, r: -13, m: { x: 75, y: 16, r: 9 },   print: 'project', num: '05', date: 'SEP 81' },
-  { id: null,     x: 50, y: 13, r: 8,   m: null,                     print: 'color',   num: '14', date: '' },
-  { id: null,     x: 87, y: 24, r: -5,  m: { x: 27, y: 52, r: -10 }, print: 'plain',   num: '17', date: 'JAN 82' },
-  { id: 'taiwan', x: 31, y: 50, r: -6,  m: { x: 29, y: 19, r: -6 },  print: 'side' },
-  { id: 'readme', x: 68, y: 52, r: 5,   m: { x: 70, y: 45, r: 5 },   print: 'side' },
-  { id: null,     x: 12, y: 82, r: 9,   m: { x: 27, y: 83, r: 8 },   print: 'color',   num: '20', date: '' },
-  { id: null,     x: 50, y: 86, r: -9,  m: { x: 73, y: 76, r: 7 },   print: 'subject', num: '', date: '' },
-  { id: null,     x: 88, y: 80, r: 12,  m: null,                     print: 'plain',   num: '18', date: 'AUG 81' },
+  { id: null,     x: 17, y: 27, r: -17, z: 1, m: { x: 75, y: 16, r: 11 },  print: 'project', num: '05', date: 'SEP 81' },
+  { id: null,     x: 43, y: 15, r: 4,   z: 2, m: null,                     print: 'color',   num: '14', date: '' },
+  { id: null,     x: 81, y: 21, r: -3,  z: 1, m: { x: 27, y: 52, r: -14 }, print: 'plain',   num: '17', date: 'JAN 82' },
+  { id: 'taiwan', x: 34, y: 55, r: -7,  z: 4, m: { x: 29, y: 19, r: -7 },  print: 'side' },
+  { id: 'readme', x: 64, y: 47, r: 3,   z: 3, m: { x: 70, y: 45, r: 3 },   print: 'side' },
+  { id: null,     x: 13, y: 79, r: 11,  z: 2, m: { x: 25, y: 84, r: 6 },   print: 'color',   num: '20', date: '' },
+  { id: null,     x: 53, y: 84, r: -12, z: 3, m: { x: 72, y: 77, r: -2 },  print: 'subject', num: '', date: '' },
+  { id: null,     x: 85, y: 69, r: 16,  z: 2, m: null,                     print: 'plain',   num: '18', date: 'AUG 81' },
 ];
+// small per-card differences so no two mounts look machine-made: corner radius, age stain, ink offset/fade
+const WEAR = [
+  { rad: 7,  stain: '22% 80%', ink: [.6, -.4, -.8, .82] },
+  { rad: 10, stain: '85% 15%', ink: [-.5, .3, .6, .9] },
+  { rad: 6,  stain: '70% 90%', ink: [.3, .5, -.3, .75] },
+  { rad: 9,  stain: '10% 20%', ink: [-.4, -.2, .9, .88] },
+  { rad: 8,  stain: '90% 60%', ink: [.5, .4, -1.1, .8] },
+  { rad: 11, stain: '30% 10%', ink: [-.7, .2, .4, .7] },
+  { rad: 6,  stain: '60% 40%', ink: [.2, -.5, -.6, .86] },
+  { rad: 9,  stain: '15% 95%', ink: [-.3, .6, 1.2, .78] },
+];
+function wearStyle(k, bg) {
+  const w = WEAR[k % WEAR.length];
+  return `background:radial-gradient(ellipse 60% 50% at ${w.stain}, rgba(170,140,90,.09), rgba(170,140,90,0) 70%), ${bg};` +
+         `border-radius:${w.rad}px ${w.rad + 1}px ${w.rad - 1}px ${w.rad}px;` +
+         `--ink-x:${w.ink[0]}px;--ink-y:${w.ink[1]}px;--ink-r:${w.ink[2]}deg;--ink-a:${w.ink[3]}`;
+}
 const PRINTS = {
   color:   '<div class="print top"><b>Color</b><span>TRANSPARENCY</span></div><div class="print bot"><i class="arrow"></i><span>THIS SIDE<br>TOWARD SCREEN</span></div>',
   project: '<div class="print top flip"><span>PROJECT FROM THIS SIDE</span><span>PROJETER DE CE CÔTÉ</span></div>',
@@ -154,21 +171,21 @@ function buildGrid() {
     cell.className = 'cell' + (spot.m ? '' : ' desk-only');
     cell.style.setProperty('--x', spot.x + '%'); cell.style.setProperty('--y', spot.y + '%'); cell.style.setProperty('--r', spot.r + 'deg');
     if (spot.m) { cell.style.setProperty('--mx', spot.m.x + '%'); cell.style.setProperty('--my', spot.m.y + '%'); cell.style.setProperty('--mr', spot.m.r + 'deg'); }
-    cell.style.zIndex = id ? 3 : 1;
+    cell.style.zIndex = spot.z;
     const paperBg = PAPERS[k % PAPERS.length];
 
     if (!id) {                                       // an empty mount: printed, numbered, no photo yet
       const blank = document.createElement('div');
       blank.className = 'slide card-light blank'; blank.setAttribute('aria-hidden', 'true');
-      blank.style.background = paperBg;
-      blank.innerHTML = paper(k) + PRINTS[spot.print] + `<div class="labels stamped"><span>${spot.num || ''}</span><span>${spot.date || ''}</span></div><div class="win empty"></div>`;
+      blank.style.cssText = wearStyle(k, paperBg);
+      blank.innerHTML = paper(k) + PRINTS[spot.print] + `<div class="labels stamped"><span>${spot.num || ''}</span><span>${spot.date || ''}</span></div>`;
       cell.append(blank); grid.append(cell); return;
     }
 
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'slide card-light';
-    btn.style.background = paperBg;
+    btn.style.cssText = wearStyle(k, paperBg);
     let inner = paper(k) + PRINTS[spot.print];
     if (id === 'readme') {
       btn.setAttribute('aria-label', 'Open read me');
@@ -230,7 +247,7 @@ async function enterMemory(id, cell, btn, k) {
   fly.querySelectorAll('.tex, .print').forEach((t) => t.remove());
   fly.insertAdjacentHTML('afterbegin', paper(k));
   btn.querySelectorAll('.print').forEach((pr) => fly.append(pr.cloneNode(true)));
-  fly.style.background = btn.style.background;
+  fly.style.background = btn.style.background; fly.style.borderRadius = btn.style.borderRadius;
   $('fly-num').textContent = m.card.num; $('fly-date').textContent = m.card.date; $('fly-stamp').textContent = m.card.stamp; $('fly-img').src = m.card.photo;
   const gs = cell.querySelector('.stamp'); if (gs) { $('fly-stamp').style.fontSize = gs.style.fontSize; $('fly-stamp').style.top = gs.style.top; $('fly-stamp').style.bottom = gs.style.bottom; }
   fly.className = 'flyslide card-light'; fly.style.transition = 'none';

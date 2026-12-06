@@ -4,7 +4,8 @@ html,body{margin:0;background:#fff;color:#2A2624;font-family:'Gaegu','Noto Sans 
 h1,h2,p,.labels span,.stamp,.explore,.pill,text{filter:url(#pencil-text)}
 button{font:inherit;color:inherit}
 .grain{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:100}
-.bokeh{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;opacity:.3;pointer-events:none;z-index:0}
+.bokeh{display:none}
+.home-bg{position:fixed;inset:0;background:#EFEDE8;z-index:0}
 
 /* ---------- home ---------- */
 .home{position:relative;z-index:1;max-width:960px;margin:0 auto;padding:48px 32px 64px;display:flex;flex-direction:column;gap:48px}
@@ -13,12 +14,14 @@ button{font:inherit;color:inherit}
 .eyebrow{margin:0;font-size:16px}
 /* the table: slides scattered at different angles */
 .scatter{position:relative;height:clamp(620px,62vw,700px);--card:clamp(200px,24vw,250px)}
-.cell{position:absolute;width:var(--card);aspect-ratio:1;left:calc(var(--x) - var(--card) / 2);top:calc(var(--y) - var(--card) / 2);transform:rotate(var(--r));transition:transform .5s cubic-bezier(.3,.7,.2,1)}
+.cell{position:absolute;width:var(--card);aspect-ratio:1;left:calc(var(--x) - var(--card) / 2);top:calc(var(--y) - var(--card) / 2);transform:rotate(var(--r));transition:transform .5s cubic-bezier(.3,.7,.2,1),filter .4s ease;
+  filter:drop-shadow(.6px 1px .6px rgba(55,42,28,.32)) drop-shadow(1.5px 2.5px 2.5px rgba(55,42,28,.07))}
+.cell.lifted{filter:drop-shadow(1px 2px 1px rgba(55,42,28,.22)) drop-shadow(6px 12px 14px rgba(55,42,28,.16))}
 .cell.lifted{z-index:9 !important}
 
 /* light slide-mount paper in slightly different whites */
-.card-light{background:#F5F2EB;color:#2B2724;overflow:hidden;
-  box-shadow:inset 0 0 12px rgba(150,130,100,.10),inset 0 1px 0 rgba(255,255,255,.9),0 1px 2px rgba(80,60,40,.18),0 8px 18px rgba(80,60,40,.14)}
+.card-light{background:#F5F2EB;color:#2B2724;overflow:hidden;box-shadow:inset 0 0 0 .5px rgba(120,105,85,.25),inset 1px 1px 0 rgba(255,255,255,.7)}
+.flyslide.card-light,.bigslide.card-light{box-shadow:0 1px 1px rgba(55,42,28,.3),0 10px 24px rgba(55,42,28,.14)}
 .card-light .tex{mix-blend-mode:multiply}
 .card-light .tex.grain-layer{opacity:.10}
 .card-light .tex.wear-layer{opacity:.14}
@@ -26,11 +29,14 @@ button{font:inherit;color:inherit}
 .card-light .stamp{color:#2E2B33}
 .card-light .win{box-shadow:inset 0 1px 3px rgba(0,0,0,.35),0 0 0 1px rgba(110,95,80,.35),0 1px 1px rgba(255,255,255,.9)}
 .card-light .win::after{box-shadow:inset 0 0 0 1px rgba(0,0,0,.15),inset 0 2px 3px rgba(0,0,0,.35)}
-.labels.stamped{font-family:'Courier New',Courier,monospace;font-weight:700;letter-spacing:.08em;font-size:14px;opacity:.85}
-.win.empty{background:linear-gradient(160deg,#E4DED3,#D8D1C4);opacity:.75}
-.blank{position:absolute;inset:0;width:100%;height:100%;border-radius:10px;opacity:.92}
+.labels.stamped{font-family:'Courier New',Courier,monospace;font-weight:700;letter-spacing:.08em;font-size:14px;opacity:.78;translate:calc(var(--ink-y,0) * -1) var(--ink-x,0)}
+.labels.stamped span{filter:url(#ink)}
+.labels.stamped span:last-child{rotate:calc(var(--ink-r,0deg) * -1);opacity:.85}
+.blank{position:absolute;inset:0;width:100%;height:100%;
+  -webkit-mask:linear-gradient(#000 0 0) 50% 44%/72% 50% no-repeat,linear-gradient(#000 0 0);-webkit-mask-composite:xor;
+  mask:linear-gradient(#000 0 0) 50% 44%/72% 50% no-repeat exclude,linear-gradient(#000 0 0)}
 /* printed red mount text */
-.print{position:absolute;left:10%;right:10%;color:#D9506A;white-space:nowrap;font-family:'Helvetica Neue',Arial,sans-serif;text-align:center;line-height:1.05;pointer-events:none;display:flex;flex-direction:column;align-items:center;gap:2px}
+.print{position:absolute;left:10%;right:10%;color:#D24E66;white-space:nowrap;filter:url(#ink);opacity:var(--ink-a,.85);translate:var(--ink-x,0) var(--ink-y,0);rotate:var(--ink-r,0deg);text-shadow:.5px .2px 0 rgba(210,78,102,.25);font-family:'Helvetica Neue',Arial,sans-serif;text-align:center;line-height:1.05;pointer-events:none;display:flex;flex-direction:column;align-items:center;gap:2px}
 .print.top{top:6%}
 .print.bot{bottom:6%;flex-direction:row;justify-content:center;gap:6px;font-size:8.5px;letter-spacing:.06em;font-weight:600}
 .print.top b{font-family:Georgia,serif;font-size:17px;font-weight:700}
