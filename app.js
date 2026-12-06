@@ -316,8 +316,8 @@ async function enterMemory(id, cell, btn, k) {
   setTrack(-1, true);
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const wr = fly.querySelector('.win').getBoundingClientRect();
-  const pw = wr.width * 1.75, ph = wr.height * 1.75;
-  const proj = $('zoom'); proj.src = m.card.photo; proj.className = 'zoom proj';
+  const pw = Math.max(wr.width, wr.height) * 1.6, ph = pw;          // a square of the place's own background
+  const proj = $('zoom'); proj.src = m.background; proj.className = 'zoom proj';
   setRect(proj, { l: wr.left + wr.width / 2 - pw / 2 - S * .48, t: wr.top + wr.height / 2 - ph / 2 - S * .3, w: pw, h: ph });
   void proj.offsetWidth;
   await wait(300);
