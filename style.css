@@ -4,8 +4,7 @@ html,body{margin:0;background:#fff;color:#2A2624;font-family:'Gaegu','Noto Sans 
 h1,h2,p,.labels span,.stamp,.explore,.pill,text{filter:url(#pencil-text)}
 button{font:inherit;color:inherit}
 .grain{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:100}
-.bokeh{display:none}
-.home-bg{position:fixed;inset:0;background:#EFEDE8;z-index:0}
+.bokeh{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;opacity:.3;pointer-events:none;z-index:0}
 
 /* ---------- home ---------- */
 .home{position:relative;z-index:1;max-width:960px;margin:0 auto;padding:48px 32px 64px;display:flex;flex-direction:column;gap:48px}
