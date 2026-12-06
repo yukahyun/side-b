@@ -455,13 +455,22 @@ async function enterMemory(id, cell, btn, k) {
   fly.style.transition = 'none'; fly.style.visibility = 'hidden'; fly.style.display = 'none';
   P.dark();
   await wait(reduce ? 0 : 650);
+  // the objects of the place appear inside the projection, small, and float outward with it as it grows
+  const items = $('items'), scene = $('scene');
+  buildItems(m);
+  scene.classList.add('early'); scene.hidden = false;
+  items.style.transition = 'none'; items.style.transformOrigin = '0 0';
+  items.style.transform = `translate(${pl}px, ${pt}px) scale(${pw0 / vw}, ${ph0 / vh})`;
+  void items.offsetWidth;
+  items.style.transition = reduce ? 'none' : 'transform 3.4s cubic-bezier(.65,0,.35,1)';
+  items.style.transform = '';
   const grow = P.to({ l: 0, t: 0, w: vw, h: vh, f: Math.min(vw, vh) * .22, o: 1, b: .6 }, reduce ? 0 : 3400);   // it grows to fill the dark room
   await wait(reduce ? 0 : 2300);
   const h = $('hazy'); h.classList.add('slow', 'on');          // and slowly becomes the place itself
   await wait(450);
-  buildItems(m);
-  $('scene').hidden = false; void $('scene').offsetWidth; $('scene').classList.add('loaded');
+  scene.classList.remove('early'); void scene.offsetWidth; scene.classList.add('loaded');   // the player and tag arrive last
   await grow; await wait(1800);
+  items.style.transition = '';
   P.stop();
   fly.classList.add('gone');
   h.classList.add('dolly');
@@ -538,7 +547,7 @@ async function exitMemory() {
   $('dream').className = 'dream'; if (activeProj) { activeProj.stop(); activeProj = null; }
   const f = $('fly'); f.style.filter = ''; f.style.visibility = ''; f.style.transition = ''; f.style.transform = ''; f.style.opacity = ''; f.style.display = '';
   $('memory').hidden = true; $('scene').hidden = true; $('scene').classList.remove('loaded');
-  $('veil').classList.remove('on', 'dark'); $('hazy').className = 'hazy'; $('zoom').className = 'zoom'; $('zoom').removeAttribute('style');
+  $('veil').classList.remove('on', 'dark'); $('scene').classList.remove('early'); $('items').style.transform = ''; $('items').style.transition = ''; $('hazy').className = 'hazy'; $('zoom').className = 'zoom'; $('zoom').removeAttribute('style');
   $('items').innerHTML = '';
   if (lastBtn) { lastBtn.style.visibility = ''; lastBtn.style.transform = ''; lastBtn.classList.remove('up'); }
   if (lastCell) { delete lastCell.dataset.busy; lastCell.classList.remove('lifted'); }
@@ -595,7 +604,7 @@ function buildItems(m) {
   order.forEach((el, n) => {
     const inner = el.querySelector('.mitem-in');
     inner.classList.add('dotin');
-    setTimeout(() => { inner.style.opacity = '1'; grain(inner, 'in', 900 + Math.random() * 300, 11 + n * 5); }, 500 + n * 260 + Math.random() * 120);
+    setTimeout(() => { inner.style.opacity = '1'; grain(inner, 'in', 1100 + Math.random() * 400, 11 + n * 5); }, 150 + n * 180 + Math.random() * 120);
   });
 }
 
