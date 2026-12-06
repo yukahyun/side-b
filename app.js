@@ -201,7 +201,14 @@ function projector(src) {
   };
   if (img.complete && img.naturalWidth) prep(); else img.onload = prep;
   let strip = null;                                               // reused pixel buffer for the dotted edges
-  const st = { l: 0, t: 0, w: 0, h: 0, f: 3, o: 0, b: 1.4, v: 1 };
+  // the slide's own shadow on the wall: a soft grey square with the window cut out, made once and scaled
+  const MSZ = 512, MPAD = 56, msh = document.createElement('canvas'); msh.width = msh.height = MSZ;
+  { const m = msh.getContext('2d'), inner = MSZ - 2 * MPAD;
+    m.filter = 'blur(12px)'; m.fillStyle = 'rgb(72,66,60)';
+    m.beginPath(); m.roundRect(MPAD, MPAD, inner, inner, 14); m.fill();
+    m.filter = 'blur(2.5px)'; m.globalCompositeOperation = 'destination-out';
+    m.fillRect(MPAD + inner * .14, MPAD + inner * .22, inner * .72, inner * .5); }
+  const st = { l: 0, t: 0, w: 0, h: 0, f: 3, o: 0, b: 1.4, v: 1, so: 0, am: 0 };
   let raf = 0, alive = true, tween = null;
   function draw() {
     g.clearRect(0, 0, W, H);
@@ -249,6 +256,19 @@ function projector(src) {
     band(Math.floor(r) - fi, Math.ceil(t) + fi, x1, Math.floor(b) - fi);  // right
     g.globalCompositeOperation = 'destination-in';
     g.drawImage(mask, 0, 0);
+    // behind the picture: the slide's shadow around it, and the dimmer room outside the beam of light
+    g.globalCompositeOperation = 'destination-over';
+    if (st.so > .005) {
+      const mw = st.w / .72, mh = st.h / .5, pad = mw * MPAD / (MSZ - 2 * MPAD), padh = mh * MPAD / (MSZ - 2 * MPAD);
+      g.globalAlpha = st.so;
+      g.drawImage(msh, st.l - .14 * mw - pad, st.t - .22 * mh - padh, mw + 2 * pad, mh + 2 * padh);
+      g.globalAlpha = 1;
+    }
+    if (st.am > .005) {
+      const beam = g.createRadialGradient(cx - st.w * .2, cy - st.h * .2, rr * .6, cx, cy, Math.max(W, H) * .9);
+      beam.addColorStop(0, 'rgba(60,55,50,0)'); beam.addColorStop(1, `rgba(60,55,50,${st.am.toFixed(3)})`);
+      g.fillStyle = beam; g.fillRect(0, 0, W, H);
+    }
     g.globalCompositeOperation = 'source-over';
   }
   const ease = (x) => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
@@ -411,12 +431,12 @@ async function enterMemory(id, cell, btn, k) {
   const pl = C.l + S / 2 - pw0 / 2 - S * .5, pt = C.t + S / 2 - ph0 / 2 - S * .36;
   P.set({ l: pl + 26, t: pt + 18, w: pw0 * .96, h: ph0 * .96 }, 4, 0, 7);
   (async () => {
-    if (reduce) { await P.to({ l: pl, t: pt, w: pw0, h: ph0, o: .82, b: 1.4 }, 0); return; }
-    await P.to({ o: .34, b: 6 }, 160);                        // the light catches the slide, flickering
-    await P.to({ o: .14 }, 110);
-    await P.to({ o: .55, b: 5 }, 220);
-    await P.to({ o: .42 }, 120);
-    await P.to({ l: pl, t: pt, w: pw0, h: ph0, o: .82, b: 1.3 }, 1500);   // it drifts with the hand and comes into focus
+    if (reduce) { await P.to({ l: pl, t: pt, w: pw0, h: ph0, o: .82, b: 1.4, so: .3, am: .08 }, 0); return; }
+    await P.to({ o: .34, b: 6, so: .12, am: .03 }, 160);      // the light catches the slide, flickering
+    await P.to({ o: .14, so: .05, am: .01 }, 110);
+    await P.to({ o: .55, b: 5, so: .2, am: .05 }, 220);
+    await P.to({ o: .42, so: .16, am: .04 }, 120);
+    await P.to({ l: pl, t: pt, w: pw0, h: ph0, o: .82, b: 1.3, so: .3, am: .08 }, 1500);   // it drifts with the hand and comes into focus
   })();
   await wait(860);
 
@@ -427,7 +447,7 @@ async function enterMemory(id, cell, btn, k) {
   await wait(1300);
   fly.style.transition = 'transform 1.5s cubic-bezier(.5,0,.75,.45), opacity 1.2s ease .25s';
   fly.style.transform = 'translateY(55vh) rotate(7deg)'; fly.style.opacity = '0';   // the hand lowers the slide
-  const grow = P.to({ l: 0, t: 0, w: vw, h: vh, f: Math.min(vw, vh) * .22, o: .9, b: .6 }, reduce ? 0 : 3400);
+  const grow = P.to({ l: 0, t: 0, w: vw, h: vh, f: Math.min(vw, vh) * .22, o: .9, b: .6, so: 0, am: 0 }, reduce ? 0 : 3400);
   await wait(reduce ? 0 : 2300);
   const h = $('hazy'); h.classList.add('slow', 'on');          // and slowly becomes the place itself
   await wait(450);
