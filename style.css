@@ -15,24 +15,22 @@ body.on-home .grain{opacity:0;transition:opacity .4s}
 .eyebrow{margin:0;font-size:16px}
 /* the table: slides scattered at different angles */
 .scatter{perspective:1400px;perspective-origin:50% 30%;position:relative;height:clamp(620px,62vw,700px);--card:clamp(200px,24vw,250px)}
-.cell{--rot:var(--r);position:absolute;width:var(--card);aspect-ratio:1;left:calc(var(--x) - var(--card) / 2);top:calc(var(--y) - var(--card) / 2);transform:rotate(var(--rot));
-  animation:drift-in var(--dur,1.8s) cubic-bezier(.16,.84,.28,1) var(--delay,0ms) backwards;transition:transform .5s cubic-bezier(.3,.7,.2,1),filter .4s ease;
+.cell{--rot:var(--r);position:absolute;width:var(--card);aspect-ratio:1;left:calc(var(--x) - var(--card) / 2);top:calc(var(--y) - var(--card) / 2);transform:translate3d(0,0,0) rotateX(0deg) rotateY(0deg) rotate(var(--rot)) scale(1);
+  animation:drift-in var(--dur,1.8s) cubic-bezier(.2,.75,.25,1) var(--delay,0ms) backwards,fade-in .9s ease var(--delay,0ms) backwards;transition:transform .5s cubic-bezier(.3,.7,.2,1),filter .4s ease;
   will-change:transform;filter:blur(0px) drop-shadow(.6px 1px .6px rgba(55,42,28,.32)) drop-shadow(1.5px 2.5px 2.5px rgba(55,42,28,.07))}
 /* empty slides soften into the background as they settle, in one continuous motion */
-.cell.is-blank{animation:drift-in var(--dur,1.8s) cubic-bezier(.16,.84,.28,1) var(--delay,0ms) backwards,
+.cell.is-blank{animation:drift-in var(--dur,1.8s) cubic-bezier(.2,.75,.25,1) var(--delay,0ms) backwards,fade-in .9s ease var(--delay,0ms) backwards,
   soften 1.6s cubic-bezier(.4,0,.2,1) calc(var(--delay,0ms) + var(--dur,1.8s) * .62) forwards}
 @keyframes soften{
   from{filter:blur(0px) drop-shadow(.6px 1px .6px rgba(55,42,28,.32)) drop-shadow(1.5px 2.5px 2.5px rgba(55,42,28,.07));opacity:1}
   to{filter:blur(3.5px) drop-shadow(.6px 1px .6px rgba(55,42,28,.2)) drop-shadow(1.5px 2.5px 2.5px rgba(55,42,28,.04));opacity:.85}}
  /* on landing the slides float in 3D space, then drift down and settle on the table */
 @keyframes drift-in{
-  0%{opacity:0;transform:translate3d(var(--sx),var(--sy),var(--sz)) rotateX(var(--rx)) rotateY(var(--ry)) rotate(var(--r0));
-     filter:blur(0px) drop-shadow(10px 40px 30px rgba(55,42,28,.05)) drop-shadow(14px 50px 40px rgba(55,42,28,0))}
-  25%{opacity:1}
-  70%{transform:translate3d(calc(var(--sx) * .06),calc(var(--sy) * .04),24px) rotateX(calc(var(--rx) * .1)) rotateY(calc(var(--ry) * .1)) rotate(var(--rot));
-      filter:blur(0px) drop-shadow(3px 12px 10px rgba(55,42,28,.13)) drop-shadow(4px 14px 14px rgba(55,42,28,.04))}
-  100%{opacity:1;transform:rotate(var(--rot));filter:blur(0px) drop-shadow(.6px 1px .6px rgba(55,42,28,.32)) drop-shadow(1.5px 2.5px 2.5px rgba(55,42,28,.07))}
+  from{transform:translate3d(var(--sx),var(--sy),var(--sz)) rotateX(var(--rx)) rotateY(var(--ry)) rotate(var(--r0)) scale(1);
+       filter:blur(0px) drop-shadow(10px 40px 30px rgba(55,42,28,.05)) drop-shadow(14px 50px 40px rgba(55,42,28,0))}
+  to{transform:translate3d(0,0,0) rotateX(0deg) rotateY(0deg) rotate(var(--rot)) scale(1);filter:blur(0px) drop-shadow(.6px 1px .6px rgba(55,42,28,.32)) drop-shadow(1.5px 2.5px 2.5px rgba(55,42,28,.07))}
 }
+@keyframes fade-in{from{opacity:0}}
 @media (prefers-reduced-motion:reduce){.cell{animation:none}}
 .tip{display:none;position:fixed;left:0;top:0;z-index:30;pointer-events:none;background:#1c1a19;color:#f4f1ea;font-family:'Helvetica Neue',Arial,sans-serif;font-size:10px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;padding:5px 9px 4px;border-radius:999px;white-space:nowrap;opacity:0;transition:opacity .25s ease,transform .18s cubic-bezier(.2,.8,.2,1);filter:none}
 .tip.on{opacity:0}  /* label turned off */
@@ -40,7 +38,7 @@ body.on-home .grain{opacity:0;transition:opacity .4s}
 .scatter .cell{transition:transform .5s cubic-bezier(.3,.7,.2,1),filter .45s ease,opacity .45s ease}
 @media (prefers-reduced-motion:reduce){.scatter .cell.is-blank{animation:none;filter:blur(3.5px) drop-shadow(.6px 1px .6px rgba(55,42,28,.2));opacity:.85}}
 .scatter.focus .cell:not(.lifted){filter:blur(3.5px) drop-shadow(.6px 1px .6px rgba(55,42,28,.2)) drop-shadow(1.5px 2.5px 2.5px rgba(55,42,28,.04));opacity:.8}
-.scatter.focus .cell.lifted{transform:rotate(calc(var(--rot) * .35)) scale(1.05)}
+.scatter.focus .cell.lifted{transform:translate3d(0,0,0) rotateX(0deg) rotateY(0deg) rotate(calc(var(--rot) * .35)) scale(1.05)}
 @media (prefers-reduced-motion:reduce){.scatter.focus .cell:not(.lifted){filter:none;opacity:.6}}
 .cell.lifted{filter:blur(0px) drop-shadow(1px 2px 1px rgba(55,42,28,.22)) drop-shadow(6px 12px 14px rgba(55,42,28,.16))}
 .cell.lifted{z-index:9 !important}
