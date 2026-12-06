@@ -176,6 +176,16 @@ function buildGrid() {
     cell.style.setProperty('--x', spot.x + '%'); cell.style.setProperty('--y', spot.y + '%'); cell.style.setProperty('--r', spot.r + 'deg');
     if (spot.m) { cell.style.setProperty('--mx', spot.m.x + '%'); cell.style.setProperty('--my', spot.m.y + '%'); cell.style.setProperty('--mr', spot.m.r + 'deg'); }
     cell.style.zIndex = spot.z;
+    // where this slide starts on landing: floating somewhere in 3D space above the table
+    const rnd = (a, b) => a + Math.random() * (b - a);
+    cell.style.setProperty('--sx', rnd(-260, 260).toFixed(0) + 'px');
+    cell.style.setProperty('--sy', rnd(-320, -60).toFixed(0) + 'px');
+    cell.style.setProperty('--sz', rnd(180, 520).toFixed(0) + 'px');
+    cell.style.setProperty('--rx', rnd(-55, 55).toFixed(0) + 'deg');
+    cell.style.setProperty('--ry', rnd(-65, 65).toFixed(0) + 'deg');
+    cell.style.setProperty('--r0', rnd(-90, 90).toFixed(0) + 'deg');
+    cell.style.setProperty('--delay', (rnd(0, 380) + k * 70).toFixed(0) + 'ms');
+    cell.style.setProperty('--dur', rnd(2200, 2900).toFixed(0) + 'ms');
     const paperBg = PAPERS[k % PAPERS.length];
 
     if (!id) {                                       // an empty mount: printed, numbered, no photo yet

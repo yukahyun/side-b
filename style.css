@@ -12,9 +12,20 @@ button{font:inherit;color:inherit}
 .top h1{margin:0;font-weight:400;font-size:44px;letter-spacing:-.02em}
 .eyebrow{margin:0;font-size:16px}
 /* the table: slides scattered at different angles */
-.scatter{position:relative;height:clamp(620px,62vw,700px);--card:clamp(200px,24vw,250px)}
-.cell{position:absolute;width:var(--card);aspect-ratio:1;left:calc(var(--x) - var(--card) / 2);top:calc(var(--y) - var(--card) / 2);transform:rotate(var(--r));transition:transform .5s cubic-bezier(.3,.7,.2,1),filter .4s ease;
+.scatter{perspective:1400px;perspective-origin:50% 30%;position:relative;height:clamp(620px,62vw,700px);--card:clamp(200px,24vw,250px)}
+.cell{--rot:var(--r);position:absolute;width:var(--card);aspect-ratio:1;left:calc(var(--x) - var(--card) / 2);top:calc(var(--y) - var(--card) / 2);transform:rotate(var(--rot));
+  animation:drift-in var(--dur,1.8s) cubic-bezier(.16,.84,.28,1) var(--delay,0ms) backwards;transition:transform .5s cubic-bezier(.3,.7,.2,1),filter .4s ease;
   filter:drop-shadow(.6px 1px .6px rgba(55,42,28,.32)) drop-shadow(1.5px 2.5px 2.5px rgba(55,42,28,.07))}
+ /* on landing the slides float in 3D space, then drift down and settle on the table */
+@keyframes drift-in{
+  0%{opacity:0;transform:translate3d(var(--sx),var(--sy),var(--sz)) rotateX(var(--rx)) rotateY(var(--ry)) rotate(var(--r0));
+     filter:drop-shadow(10px 40px 30px rgba(55,42,28,.06))}
+  25%{opacity:1}
+  70%{transform:translate3d(calc(var(--sx) * .06),calc(var(--sy) * .04),24px) rotateX(calc(var(--rx) * .1)) rotateY(calc(var(--ry) * .1)) rotate(var(--rot));
+      filter:drop-shadow(4px 14px 12px rgba(55,42,28,.14))}
+  100%{opacity:1;transform:rotate(var(--rot));filter:drop-shadow(.6px 1px .6px rgba(55,42,28,.32)) drop-shadow(1.5px 2.5px 2.5px rgba(55,42,28,.07))}
+}
+@media (prefers-reduced-motion:reduce){.cell{animation:none}}
 .cell.lifted{filter:drop-shadow(1px 2px 1px rgba(55,42,28,.22)) drop-shadow(6px 12px 14px rgba(55,42,28,.16))}
 .cell.lifted{z-index:9 !important}
 
@@ -199,7 +210,7 @@ button{font:inherit;color:inherit}
   .print.top b.soon{font-size:8.5px}
   #grid .stamp.printed{font-size:6.5px}
   .mount .stamp.printed{font-size:11px}
-  .cell{left:calc(var(--mx) - var(--card) / 2);top:calc(var(--my) - var(--card) / 2);transform:rotate(var(--mr))}
+  .cell{--rot:var(--mr);left:calc(var(--mx) - var(--card) / 2);top:calc(var(--my) - var(--card) / 2)}
   .cell.desk-only{display:none}
   .scatter .labels{font-size:10px;top:5%}
   .print.edge{font-size:6px}
