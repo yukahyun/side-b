@@ -44,7 +44,7 @@ button{font:inherit;color:inherit}
 .print.lines{flex-direction:column;align-items:flex-start;left:14%;font-weight:600;letter-spacing:.04em}
 .print .arrow{width:6px;height:15px;border:1.5px solid currentColor;border-radius:2px}
 .print.edge{left:auto;right:1.5%;top:50%;transform:translate(50%,-50%) rotate(90deg);transform-origin:center;white-space:nowrap;font-size:7.5px;letter-spacing:.18em;font-weight:600;opacity:.8;width:auto}
-.stamp.printed,.card-light .stamp.printed{font-family:'Helvetica Neue',Arial,sans-serif;font-weight:600;font-size:15px;letter-spacing:.14em;color:#D24E66;filter:url(#ink);opacity:var(--ink-a,.85);transform:translateY(-50%) rotate(var(--ink-r,0deg));translate:var(--ink-x,0) 0}
+.stamp.printed,.card-light .stamp.printed{text-transform:uppercase;font-family:'Helvetica Neue',Arial,sans-serif;font-weight:600;font-size:15px;letter-spacing:.14em;color:#D24E66;filter:url(#ink);opacity:var(--ink-a,.85);transform:translateY(-50%) rotate(var(--ink-r,0deg));translate:var(--ink-x,0) 0}
 .flyslide .stamp.printed{font-size:19px}
 .slide:not(.blank) .print.top,.slide:not(.blank) .print.bot{display:none}
 
