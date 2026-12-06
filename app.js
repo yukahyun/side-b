@@ -45,14 +45,14 @@ const MEMORIES = {
 // blank mounts (id null) are empty slides waiting for future memories.
 const PAPERS = ['#F6F3EC', '#EDE6D6', '#F9F8F4', '#E8E6E1', '#F3EEE3', '#E4DED2', '#F7F4EE', '#ECE9E3'];
 const SCATTER = [
-  { id: null,     x: 17, y: 27, r: -17, z: 1, m: { x: 75, y: 16, r: 11 },  print: 'project', num: '05', date: 'SEP 81' },
+  { id: null,     x: 17, y: 27, r: -17, z: 1, m: { x: 75, y: 16, r: 11 },  print: 'plain',   num: '05', date: 'SEP 81', look: 'sage' },
   { id: null,     x: 43, y: 15, r: 4,   z: 2, m: null,                     print: 'color',   num: '14', date: '' },
-  { id: null,     x: 81, y: 21, r: -3,  z: 1, m: { x: 27, y: 52, r: -14 }, print: 'plain',   num: '17', date: 'JAN 82' },
+  { id: null,     x: 81, y: 21, r: -3,  z: 1, m: { x: 27, y: 52, r: -14 }, print: 'gloss',   num: '17', date: 'JAN 82', look: 'gloss' },
   { id: 'taiwan', x: 34, y: 55, r: -7,  z: 4, m: { x: 29, y: 19, r: -7 },  print: 'side' },
   { id: 'readme', x: 64, y: 47, r: 3,   z: 3, m: { x: 70, y: 45, r: 3 },   print: 'side' },
-  { id: null,     x: 13, y: 79, r: 11,  z: 2, m: { x: 25, y: 84, r: 6 },   print: 'color',   num: '20', date: '' },
+  { id: null,     x: 13, y: 79, r: 11,  z: 2, m: { x: 25, y: 84, r: 6 },   print: 'blue',    num: '20', date: '', look: 'blue' },
   { id: null,     x: 53, y: 84, r: -12, z: 3, m: { x: 72, y: 77, r: -2 },  print: 'subject', num: '', date: '' },
-  { id: null,     x: 85, y: 69, r: 16,  z: 2, m: null,                     print: 'plain',   num: '18', date: 'AUG 81' },
+  { id: null,     x: 85, y: 69, r: 16,  z: 2, m: null,                     print: 'order',   num: '18', date: 'AUG 81', look: 'aged' },
 ];
 // small per-card differences so no two mounts look machine-made: corner radius, age stain, ink offset/fade
 const WEAR = [
@@ -77,7 +77,12 @@ const PRINTS = {
   subject: '<div class="print top low"><span>PROJECT FROM THIS SIDE</span></div><div class="print bot lines"><span>SUBJECT ____________</span><span>DATE _______________</span></div>',
   side:    '<div class="print edge"><span>THIS SIDE TOWARD SCREEN</span></div>',
   plain:   '',
+  blue:    '<div class="print top low"><b class="soon">COMING SOON</b></div><div class="print bot flip"><span class="wide">COLOUR SLIDE</span></div>',
+  gloss:   '<div class="print top low emboss"><span class="wide">COLOR SLIDE</span></div>',
+  order:   '<div class="print bot order"><span>ORDER PRINTS FROM SLIDES</span></div>',
 };
+// mount looks beyond plain paper: plastic, a printed border, older card
+const LOOKS = { sage: '#BEC1AE', gloss: '#F7F7F4', blue: '#F2EFE7', aged: '#E5D8BF' };
 
 /* ============================================================ */
 const $ = (id) => document.getElementById(id);
@@ -199,9 +204,10 @@ function buildGrid() {
 
     if (!id) {                                       // an empty mount: printed, numbered, no photo yet
       const blank = document.createElement('div');
-      blank.className = 'slide card-light blank'; blank.setAttribute('aria-hidden', 'true');
-      blank.style.cssText = wearStyle(k, paperBg);
-      blank.innerHTML = paper(k) + PRINTS[spot.print] + `<div class="labels stamped"><span>${spot.num || ''}</span><span>MM/YY</span></div>`;
+      blank.className = 'slide card-light blank' + (spot.look ? ' m-' + spot.look : ''); blank.setAttribute('aria-hidden', 'true');
+      blank.style.cssText = wearStyle(k, LOOKS[spot.look] || paperBg);
+      const extras = (spot.look === 'sage' || spot.look === 'gloss') ? '<i class="rim"></i><i class="rivets"></i>' : '';
+      blank.innerHTML = paper(k) + extras + PRINTS[spot.print] + `<div class="labels stamped"><span>${spot.num || ''}</span><span>MM/YY</span></div>`;
       cell.append(film(), blank); grid.append(cell); return;
     }
 

@@ -74,6 +74,26 @@ body.on-home .grain{opacity:0;transition:opacity .4s}
 #grid .stamp.printed,.flyslide .stamp.printed{white-space:pre-line;font-size:4.1cqw;letter-spacing:.22em;line-height:1.3;font-weight:600}
 .mount .stamp.printed{white-space:nowrap;font-size:6.8cqw;letter-spacing:.14em}
 .slide,.flyslide{container-type:inline-size}
+/* other kinds of mount */
+.print .wide{letter-spacing:.24em;font-weight:700}
+.print.order{color:#6f6a64;font-size:3cqw;letter-spacing:.12em;opacity:.8}
+.m-blue::before{content:"";position:absolute;inset:0;border-radius:inherit;border:4.5cqw solid rgba(56,92,166,.8);box-shadow:inset 0 0 0 .6cqw rgba(56,92,166,.18);opacity:.92;pointer-events:none}
+.m-blue .print{color:#2E56A3}
+.m-blue .print.top.low{top:15.5%}
+.m-blue .print.bot{bottom:7.5%}
+.m-blue .labels{left:11%;right:11%;top:8%}
+.m-sage,.m-gloss{box-shadow:inset 0 0 0 .5px rgba(0,0,0,.18),inset 1px 1.5px 0 rgba(255,255,255,.55),inset -1px -1.5px 0 rgba(0,0,0,.06)!important}
+.m-sage .tex.grain-layer{opacity:.05}.m-sage .tex.wear-layer{opacity:.06}
+.m-gloss{border-radius:12px!important}
+.m-gloss .tex{opacity:.03!important}
+.m-sage .labels{color:#6f7363}
+/* the raised plastic ridge around the window, and the little pins at its corners */
+.rim{position:absolute;left:11%;right:11%;top:19%;height:56%;border-radius:4px;box-shadow:0 0 0 1px rgba(0,0,0,.07),inset 0 0 0 1px rgba(255,255,255,.5),0 1px 0 rgba(255,255,255,.6);pointer-events:none}
+.rivets{position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(circle,rgba(0,0,0,.18) 0 1.1cqw,rgba(255,255,255,.4) 1.2cqw,transparent 1.6cqw) 8% 80%/4cqw 4cqw no-repeat,
+             radial-gradient(circle,rgba(0,0,0,.18) 0 1.1cqw,rgba(255,255,255,.4) 1.2cqw,transparent 1.6cqw) 92% 80%/4cqw 4cqw no-repeat}
+.print.emboss{color:#c9c9c4;filter:none;text-shadow:0 1px 0 rgba(255,255,255,.9),0 -1px 0 rgba(0,0,0,.08)}
+.m-gloss .print.top.low{top:auto;bottom:9%;font-size:3.4cqw}
 .slide.folded{background:none;box-shadow:none;border-radius:0;overflow:visible;left:16%;top:14%;width:68%;height:72%}
 /* a light touch of the slide photos' film look: softer contrast, a little warmth and green, a hint of blur */
 .slide.folded img{width:100%;height:100%;object-fit:contain;display:block;pointer-events:none;
