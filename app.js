@@ -41,7 +41,26 @@ const MEMORIES = {
   }
 };
 // the 3×3 sheet: a memory id, 'readme', or null for an empty pocket
-const GRID = ['taiwan', null, null, null, 'readme', null, null, null, null];
+// homepage: slides scattered like a loose pile. x/y are % of the table, r is the tilt in degrees.
+// blank mounts (id null) are empty slides waiting for future memories.
+const PAPERS = ['#F6F3EC', '#EDE6D6', '#F9F8F4', '#E8E6E1', '#F3EEE3', '#E4DED2', '#F7F4EE', '#ECE9E3'];
+const SCATTER = [
+  { id: null,     x: 13, y: 20, r: -13, m: { x: 75, y: 16, r: 9 },   print: 'project', num: '05', date: 'SEP 81' },
+  { id: null,     x: 50, y: 13, r: 8,   m: null,                     print: 'color',   num: '14', date: '' },
+  { id: null,     x: 87, y: 24, r: -5,  m: { x: 27, y: 52, r: -10 }, print: 'plain',   num: '17', date: 'JAN 82' },
+  { id: 'taiwan', x: 31, y: 50, r: -6,  m: { x: 29, y: 19, r: -6 },  print: 'side' },
+  { id: 'readme', x: 68, y: 52, r: 5,   m: { x: 70, y: 45, r: 5 },   print: 'side' },
+  { id: null,     x: 12, y: 82, r: 9,   m: { x: 27, y: 83, r: 8 },   print: 'color',   num: '20', date: '' },
+  { id: null,     x: 50, y: 86, r: -9,  m: { x: 73, y: 76, r: 7 },   print: 'subject', num: '', date: '' },
+  { id: null,     x: 88, y: 80, r: 12,  m: null,                     print: 'plain',   num: '18', date: 'AUG 81' },
+];
+const PRINTS = {
+  color:   '<div class="print top"><b>Color</b><span>TRANSPARENCY</span></div><div class="print bot"><i class="arrow"></i><span>THIS SIDE<br>TOWARD SCREEN</span></div>',
+  project: '<div class="print top flip"><span>PROJECT FROM THIS SIDE</span><span>PROJETER DE CE CÔTÉ</span></div>',
+  subject: '<div class="print top"><span>PROJECT FROM THIS SIDE</span><span>PROJETER DE CE CÔTÉ</span></div><div class="print bot lines"><span>SUBJECT ____________</span><span>DATE _______________</span></div>',
+  side:    '<div class="print edge"><span>THIS SIDE TOWARD SCREEN</span></div>',
+  plain:   '',
+};
 
 /* ============================================================ */
 const $ = (id) => document.getElementById(id);
@@ -63,7 +82,7 @@ function paper(k) {
   return `<svg class="tex grain-layer" aria-hidden="true"><rect width="100%" height="100%" filter="url(#card-tex-${k})"/></svg>` +
          `<svg class="tex wear-layer" aria-hidden="true"><rect width="100%" height="100%" filter="url(#worn-tex-${k})"/></svg>`;
 }
-document.querySelectorAll('.card-dark').forEach((el, i) => el.insertAdjacentHTML('afterbegin', paper(i === 0 ? 4 : 0)));
+document.querySelectorAll('.card-dark, .card-light').forEach((el, i) => el.insertAdjacentHTML('afterbegin', paper(i === 0 ? 4 : 0)));
 
 /* ---------- sound ---------- */
 let ac = null;
@@ -119,35 +138,48 @@ function fitStamps() {
 function placeStamp(el) {
   const card = el.parentElement, win = card.querySelector('.win');
   if (!win) return;
-  const ch = card.getBoundingClientRect().height, wb = win.getBoundingClientRect().bottom - card.getBoundingClientRect().top;
+  const ch = card.offsetHeight, wb = win.offsetTop + win.offsetHeight;
   if (!ch) return;
   el.style.top = ((wb + ch) / 2 / ch * 100).toFixed(2) + '%'; el.style.bottom = 'auto';
 }
 window.addEventListener('resize', fitStamps);
 if (document.fonts) document.fonts.ready.then(fitStamps);
+window.addEventListener('load', () => { fitStamps(); setTimeout(fitStamps, 600); });
 
 function buildGrid() {
   const grid = $('grid');
-  GRID.forEach((id, k) => {
+  SCATTER.forEach((spot, k) => {
+    const id = spot.id;
     const cell = document.createElement('div');
-    cell.className = 'cell';
-    const sleeve = document.createElement('div');
-    sleeve.className = 'sleeve';
-    if (!id || (id !== 'readme' && !MEMORIES[id])) { cell.append(sleeve); grid.append(cell); return; }
+    cell.className = 'cell' + (spot.m ? '' : ' desk-only');
+    cell.style.setProperty('--x', spot.x + '%'); cell.style.setProperty('--y', spot.y + '%'); cell.style.setProperty('--r', spot.r + 'deg');
+    if (spot.m) { cell.style.setProperty('--mx', spot.m.x + '%'); cell.style.setProperty('--my', spot.m.y + '%'); cell.style.setProperty('--mr', spot.m.r + 'deg'); }
+    cell.style.zIndex = id ? 3 : 1;
+    const paperBg = PAPERS[k % PAPERS.length];
+
+    if (!id) {                                       // an empty mount: printed, numbered, no photo yet
+      const blank = document.createElement('div');
+      blank.className = 'slide card-light blank'; blank.setAttribute('aria-hidden', 'true');
+      blank.style.background = paperBg;
+      blank.innerHTML = paper(k) + PRINTS[spot.print] + `<div class="labels stamped"><span>${spot.num || ''}</span><span>${spot.date || ''}</span></div><div class="win empty"></div>`;
+      cell.append(blank); grid.append(cell); return;
+    }
+
     const btn = document.createElement('button');
     btn.type = 'button';
-    btn.className = 'slide card-dark';
-    let inner = paper(k);
+    btn.className = 'slide card-light';
+    btn.style.background = paperBg;
+    let inner = paper(k) + PRINTS[spot.print];
     if (id === 'readme') {
       btn.setAttribute('aria-label', 'Open read me');
-      inner += '<div class="labels" aria-hidden="true"><span>00</span><span>MM/YY</span></div><div class="win"><img src="assets/readme-photo.jpg" alt="" style="object-position:50% 50%"><span class="holo"></span></div><p class="stamp" aria-hidden="true">behind the moments</p>';
+      inner += '<div class="labels stamped" aria-hidden="true"><span>00</span><span>MM/YY</span></div><div class="win"><img src="assets/readme-photo.jpg" alt="" style="object-position:50% 50%"><span class="holo"></span></div><p class="stamp" aria-hidden="true">behind the moments</p>';
     } else {
       const c = MEMORIES[id].card;
       btn.setAttribute('aria-label', 'Open memory: ' + MEMORIES[id].title);
-      inner += `<div class="labels" aria-hidden="true"><span>${c.num}</span><span>${c.date}</span></div><div class="win"><img src="${c.photo}" alt=""><span class="holo"></span></div><p class="stamp" aria-hidden="true">${c.stamp}</p>`;
+      inner += `<div class="labels stamped" aria-hidden="true"><span>${c.num}</span><span>${c.date}</span></div><div class="win"><img src="${c.photo}" alt=""><span class="holo"></span></div><p class="stamp" aria-hidden="true">${c.stamp}</p>`;
     }
     btn.innerHTML = inner;
-    cell.append(btn, sleeve);
+    cell.append(btn);
     grid.append(cell);
 
     const holo = btn.querySelector('.holo');
@@ -159,7 +191,7 @@ function buildGrid() {
       const y = Math.min(1, Math.max(0, (e.clientY - r.top) / r.height));
       if (!btn.classList.contains('up')) sfx.tick();
       cell.classList.add('lifted'); btn.classList.add('up');
-      btn.style.transform = `translateY(-30%) perspective(800px) rotateX(${((.5 - y) * 14).toFixed(2)}deg) rotateY(${((x - .5) * 16.8).toFixed(2)}deg) scale(1.05)`;
+      btn.style.transform = `translateY(-10px) perspective(800px) rotateX(${((.5 - y) * 12).toFixed(2)}deg) rotateY(${((x - .5) * 14).toFixed(2)}deg) scale(1.06)`;
       if (holo) holo.style.background = `radial-gradient(circle at ${Math.round(x * 100)}% ${Math.round(y * 100)}%, rgba(255,255,255,.55), rgba(255,255,255,0) 38%)`;
     });
     cell.addEventListener('pointerleave', reset);
@@ -188,24 +220,28 @@ async function enterMemory(id, cell, btn, k) {
   playDream();                                        // starts with 1.4s of quiet, so the swell begins as the card lands
   $('hazy').src = m.background;                       // load the street early so it's ready under the dots
   cell.dataset.busy = '1'; cell.classList.add('lifted');
-  btn.style.transform = 'translateY(-118%) scale(1.04)';
-  await wait(520);
+  btn.style.transform = 'translateY(-14px) scale(1.08)';
+  await wait(420);
 
-  // the flying slide keeps the same worn paper as its card
-  const r = btn.getBoundingClientRect();
+  // the flying slide is a copy of the card: same paper tone, printing and tilt
+  const br = btn.getBoundingClientRect(), bw = btn.offsetWidth * 1.08, bh = btn.offsetHeight * 1.08;
+  const tilt = getComputedStyle(cell).getPropertyValue(isPhone() ? '--mr' : '--r').trim() || '0deg';
   const fly = $('fly');
-  fly.querySelectorAll('.tex').forEach((t) => t.remove());
+  fly.querySelectorAll('.tex, .print').forEach((t) => t.remove());
   fly.insertAdjacentHTML('afterbegin', paper(k));
+  btn.querySelectorAll('.print').forEach((pr) => fly.append(pr.cloneNode(true)));
+  fly.style.background = btn.style.background;
   $('fly-num').textContent = m.card.num; $('fly-date').textContent = m.card.date; $('fly-stamp').textContent = m.card.stamp; $('fly-img').src = m.card.photo;
   const gs = cell.querySelector('.stamp'); if (gs) { $('fly-stamp').style.fontSize = gs.style.fontSize; $('fly-stamp').style.top = gs.style.top; $('fly-stamp').style.bottom = gs.style.bottom; }
-  fly.className = 'flyslide card-dark'; fly.style.transition = 'none';
-  setRect(fly, { l: r.left, t: r.top, w: r.width, h: r.height });
+  fly.className = 'flyslide card-light'; fly.style.transition = 'none';
+  setRect(fly, { l: br.left + br.width / 2 - bw / 2, t: br.top + br.height / 2 - bh / 2, w: bw, h: bh });
+  fly.style.transform = `rotate(${tilt})`;
   $('memory').hidden = false; $('memory').classList.remove('closing');
   btn.style.visibility = 'hidden';
   void fly.offsetWidth; fly.style.transition = '';
   const vw = window.innerWidth, vh = window.innerHeight, S = Math.min(380, vw * .62, vh * .62);
   const C = { l: (vw - S) / 2, t: (vh - S) / 2, w: S, h: S };
-  setRect(fly, C); fly.classList.add('centered');
+  setRect(fly, C); fly.style.transform = 'rotate(0deg)'; fly.classList.add('centered');
   // the rest of the homepage fades to white as the card flies in
   $('veil').classList.add('on');
   await wait(860);
