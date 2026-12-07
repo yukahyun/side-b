@@ -249,7 +249,6 @@ function buildGrid() {
       const mem = MEMORIES[id] || UPCOMING[id], c = mem.card;
       btn.setAttribute('aria-label', UPCOMING[id] ? mem.title + ' (coming soon)' : 'Open memory: ' + mem.title);
       inner += `<div class="labels stamped" aria-hidden="true"><span>${c.num}</span><span>${c.date}</span></div><div class="win"><img src="${c.photo}" alt=""${c.pos ? ` style="object-position:${c.pos}"` : ''}><span class="holo"></span></div><p class="stamp${c.printed ? ' printed' : ''}" aria-hidden="true">${c.stamp}</p>`;
-      if (UPCOMING[id]) inner += `<span class="soon" aria-hidden="true">coming soon</span>`;
     }
     btn.innerHTML = inner;
     // a mount with an open window: the film sits behind it and both move together on hover
