@@ -20,8 +20,8 @@ const MEMORIES = {
   taiwan: {
     card: { num: '01', date: '10.26', stamp: 'summer days in taiwan', printed: true, photo: 'assets/taiwan-photo.jpg' },
     background: 'assets/taiwan-hazy.webp',
-    title: 'summer in taiwan',
-    date: '10/2026',
+    title: 'summer days in taiwan',
+    date: '10.2026',
     blurb: 'a trip where i woke up excited for each new day. our days were packed with new experiences, yummy cheap bites, and great company :)',
     items: [
       { name: 'the balls', img: 'assets/balls.webp', label: 'location · hayashi dept store',
