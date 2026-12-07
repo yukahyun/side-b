@@ -382,7 +382,6 @@ async function enterMemory(id, cell, btn, k, fromHistory) {
   fly.style.visibility = 'hidden';
   $('dream').className = 'dream'; $('dream').style.zIndex = '';
   buildItems(m);
-  if (m.items[0]) prepSpotify(m.items[0].song.spotify);
   $('scene').hidden = false; void $('scene').offsetWidth; $('scene').classList.add('loaded');
   fly.classList.add('gone'); fly.style.visibility = 'hidden';
   h.classList.add('dolly');
@@ -495,7 +494,8 @@ async function exitMemory() {
   if (lastBtn) lastBtn.focus({ preventScroll: true });
 }
 // leaving goes through the browser history, so the back button / swipe and this link do the same thing
-function leaveMemory() { if (history.state && history.state.mem) history.back(); else { history.replaceState(null, '', location.pathname + location.search); exitMemory(); } }
+// 'more memories' leaves directly (it doesn't rely on history.back, which a music player's frame can swallow)
+function leaveMemory() { history.replaceState(null, '', location.pathname + location.search); exitMemory(); }
 $('explore').addEventListener('click', leaveMemory);
 window.addEventListener('popstate', () => {
   const want = history.state && history.state.mem;
@@ -641,8 +641,15 @@ window.onSpotifyIframeApiReady = (api) => { spApi = api; if (spWanted) playSpoti
 const spUri = (link) => { const m = String(link || '').match(/track[/:]([A-Za-z0-9]{22})/); return m ? 'spotify:track:' + m[1] : ''; };
 // the player is created as soon as a trip opens, so a tap on an object only has to swap the song and press play
 let wantPlay = false, wantT = null;
+// each song gets a fresh player: switching songs inside one player navigates its frame, and browsers count those
+// navigations as history, so the back button would step through songs instead of leaving the trip
+function freshEmbed() {
+  if (spCtl) { try { spCtl.destroy(); } catch (e) {} spCtl = null; }
+  $('sp-wrap').replaceChildren(Object.assign(document.createElement('div'), { id: 'sp-embed' }));
+  return $('sp-embed');
+}
 function makeController(uri, cb) {
-  spApi.createController($('sp-embed'), { uri, width: '100%', height: 80 }, (c) => {
+  spApi.createController(freshEmbed(), { uri, width: '100%', height: 80 }, (c) => {
     spCtl = c;
     c.addListener('ready', () => { if (wantPlay) c.play(); });
     // keep nudging play until it actually starts (the embed sometimes ignores the first request while loading)
@@ -667,8 +674,7 @@ function playSpotify(link) {
   spWanted = link;
   wantPlay = true; clearTimeout(wantT); wantT = setTimeout(() => { wantPlay = false; }, 5000);
   if (!spApi) return;                       // script still loading; plays when ready
-  if (!spCtl) makeController(uri, (c) => c.play());
-  else { spCtl.loadUri(uri); spCtl.play(); }
+  makeController(uri, (c) => c.play());
 }
 function stopSpotify() { spWanted = null; wantPlay = false; if (spCtl) spCtl.pause(); }
 
