@@ -313,17 +313,17 @@ async function enterMemory(id, cell, btn, k) {
   $('mem-title').textContent = m.title; $('mem-date').textContent = m.date; $('mem-blurb').textContent = m.blurb;
   setTrack(-1, true);
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  await wait(reduce ? 0 : 300);
+  await wait(reduce ? 0 : 120);
   const big = Math.max(vw / .72, vh / .5) * 1.02;                       // the window is 72% x 50% of the card
-  fly.style.transition = reduce ? 'none' : 'left 2s cubic-bezier(.7,0,.25,1), top 2s cubic-bezier(.7,0,.25,1), width 2s cubic-bezier(.7,0,.25,1), height 2s cubic-bezier(.7,0,.25,1), box-shadow .6s ease, border-radius 2s ease';
+  fly.style.transition = reduce ? 'none' : 'left 1.3s cubic-bezier(.7,0,.25,1), top 1.3s cubic-bezier(.7,0,.25,1), width 1.3s cubic-bezier(.7,0,.25,1), height 1.3s cubic-bezier(.7,0,.25,1), box-shadow .4s ease, border-radius 1.3s ease';
   fly.classList.remove('centered'); fly.style.borderRadius = '0';
   setRect(fly, { l: vw / 2 - big / 2, t: vh / 2 - big * .47, w: big, h: big });   // window centred on screen
   const photo = $('fly-img');
-  await wait(reduce ? 0 : 2050);
+  await wait(reduce ? 0 : 1320);
   // the photo dissolves, grain by grain, into the page's own dreamy background
   const h = $('hazy');
   $('dream').style.zIndex = '7';                                   // the grains form on top of the photo
-  await dreamIn(h, 2200);
+  await dreamIn(h, 1200);
   h.classList.add('on', 'instant');
   fly.style.visibility = 'hidden';
   $('dream').className = 'dream'; $('dream').style.zIndex = '';
