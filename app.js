@@ -318,7 +318,7 @@ async function enterMemory(id, cell, btn, k) {
   fly.style.transition = reduce ? 'none' : 'left 2s cubic-bezier(.7,0,.25,1), top 2s cubic-bezier(.7,0,.25,1), width 2s cubic-bezier(.7,0,.25,1), height 2s cubic-bezier(.7,0,.25,1), box-shadow .6s ease, border-radius 2s ease';
   fly.classList.remove('centered'); fly.style.borderRadius = '0';
   setRect(fly, { l: vw / 2 - big / 2, t: vh / 2 - big * .47, w: big, h: big });   // window centred on screen
-  const photo = $('fly-img'); photo.style.objectPosition = '50% 50%';
+  const photo = $('fly-img');
   await wait(reduce ? 0 : 2050);
   // the photo softens and dissolves into the page's own background
   const h = $('hazy'); h.classList.add('on', 'instant');
