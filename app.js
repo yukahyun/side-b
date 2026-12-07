@@ -7,7 +7,7 @@
    ============================================================ */
 const MEMORIES = {
   sapporo: {
-    card: { num: '02', date: '02.26', stamp: 'shall we go to sapporo?', printed: true, photo: 'assets/sapporo-photo.jpg', pos: '50% 74%' },
+    card: { num: '02', date: '02.26', stamp: 'shall we go to sapporo?', printed: true, photo: 'assets/sapporo-photo.jpg', pos: '50% 74%', bw: true },
     background: 'assets/sapporo-hazy.webp',
     title: 'snowboarding in japan',
     date: '02.2026',
@@ -58,7 +58,7 @@ const MEMORIES = {
 const PAPERS = ['#F6F3EC', '#EDE6D6', '#F9F8F4', '#E8E6E1', '#F3EEE3', '#E4DED2', '#F7F4EE', '#ECE9E3'];
 // slides in focus whose memory page isn't built yet: shown on the pile, not openable
 const UPCOMING = {
-  paris: { title: 'sur la seine', card: { num: '03', date: '10.25', stamp: 'sur la seine', printed: true, photo: 'assets/paris-photo.jpg', pos: '50% 44%' } },
+  paris: { title: 'sur la seine', card: { num: '03', date: '10.25', stamp: 'sur la seine', printed: true, photo: 'assets/paris-photo.jpg', pos: '50% 44%', bw: true } },
 };
 const SCATTER = [
   { id: null,     x: 17, y: 27, r: -17, z: 1, m: { x: 75, y: 16, r: 11 },  print: 'plain',   num: '05', date: 'SEP 81', look: 'sage' },
@@ -248,7 +248,7 @@ function buildGrid() {
       inner = paper(k) + PRINTS[spot.print];
       const mem = MEMORIES[id] || UPCOMING[id], c = mem.card;
       btn.setAttribute('aria-label', UPCOMING[id] ? mem.title + ' (coming soon)' : 'Open memory: ' + mem.title);
-      inner += `<div class="labels stamped" aria-hidden="true"><span>${c.num}</span><span>${c.date}</span></div><div class="win"><img src="${c.photo}" alt=""${c.pos ? ` style="object-position:${c.pos}"` : ''}><span class="holo"></span></div><p class="stamp${c.printed ? ' printed' : ''}" aria-hidden="true">${c.stamp}</p>`;
+      inner += `<div class="labels stamped" aria-hidden="true"><span>${c.num}</span><span>${c.date}</span></div><div class="win"><img src="${c.photo}" alt="" style="${c.pos ? `object-position:${c.pos};` : ''}${c.bw ? 'filter:grayscale(1) contrast(.92) brightness(1.06)' : ''}"><span class="holo"></span></div><p class="stamp${c.printed ? ' printed' : ''}" aria-hidden="true">${c.stamp}</p>`;
     }
     btn.innerHTML = inner;
     // a mount with an open window: the film sits behind it and both move together on hover
@@ -333,7 +333,7 @@ async function enterMemory(id, cell, btn, k, fromHistory) {
   fly.insertAdjacentHTML('afterbegin', paper(k));
   btn.querySelectorAll('.print').forEach((pr) => fly.append(pr.cloneNode(true)));
   fly.style.background = btn.style.background; fly.style.borderRadius = btn.style.borderRadius;
-  $('fly-num').textContent = m.card.num; $('fly-date').textContent = m.card.date; $('fly-stamp').textContent = m.card.stamp; $('fly-stamp').className = 'stamp' + (m.card.printed ? ' printed' : ''); $('fly-img').src = m.card.photo; $('fly-img').style.objectPosition = m.card.pos || '';
+  $('fly-num').textContent = m.card.num; $('fly-date').textContent = m.card.date; $('fly-stamp').textContent = m.card.stamp; $('fly-stamp').className = 'stamp' + (m.card.printed ? ' printed' : ''); $('fly-img').src = m.card.photo; $('fly-img').style.objectPosition = m.card.pos || ''; $('fly-img').style.filter = m.card.bw ? 'grayscale(1) contrast(.92) brightness(1.06)' : '';
   const gs = cell.querySelector('.stamp'); if (gs) { $('fly-stamp').style.fontSize = gs.style.fontSize; $('fly-stamp').style.top = gs.style.top; $('fly-stamp').style.bottom = gs.style.bottom; }
   fly.className = 'flyslide card-light'; fly.style.transition = 'none';
   setRect(fly, { l: br.left + br.width / 2 - bw / 2, t: br.top + br.height / 2 - bh / 2, w: bw, h: bh });
