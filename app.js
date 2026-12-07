@@ -57,11 +57,12 @@ const MEMORIES = {
 const PAPERS = ['#F6F3EC', '#EDE6D6', '#F9F8F4', '#E8E6E1', '#F3EEE3', '#E4DED2', '#F7F4EE', '#ECE9E3'];
 // slides in focus whose memory page isn't built yet: shown on the pile, not openable
 const UPCOMING = {
+  paris: { title: 'sur la seine', card: { num: '03', date: '10.25', stamp: 'sur la seine', printed: true, photo: 'assets/paris-photo.jpg', pos: '50% 44%' } },
 };
 const SCATTER = [
   { id: null,     x: 17, y: 27, r: -17, z: 1, m: { x: 75, y: 16, r: 11 },  print: 'plain',   num: '05', date: 'SEP 81', look: 'sage' },
   { id: null,     x: 43, y: 15, r: 4,   z: 2, m: null,                     print: 'color',   num: '14', date: '' },
-  { id: null,     x: 81, y: 21, r: -3,  z: 1, m: { x: 27, y: 52, r: -14 }, print: 'gloss',   num: '17', date: 'JAN 82', look: 'gloss' },
+  { id: 'paris',  x: 81, y: 21, r: -3,  z: 1, m: { x: 27, y: 52, r: -14 }, print: 'side' },
   { id: 'taiwan', x: 34, y: 55, r: -7,  z: 4, m: { x: 29, y: 19, r: -7 },  print: 'side' },
   { id: 'readme', x: 64, y: 47, r: 3,   z: 3, m: { x: 70, y: 45, r: 3 },   print: 'side' },
   { id: null,     x: 13, y: 79, r: 11,  z: 2, m: { x: 25, y: 84, r: 6 },   print: 'blue',    num: '20', date: '', look: 'blue' },
