@@ -157,8 +157,6 @@ body.on-home .grain{opacity:0;transition:opacity .4s}
 .memory.closing{opacity:0}
 .veil{position:absolute;inset:0;background:#fff;opacity:0;transition:opacity .5s ease}
 .veil.on{opacity:1}
-.veil.dark{background:#000;transition:none}
-.proj.lit-dark{mix-blend-mode:normal}
 .flyslide{position:fixed;z-index:6;border-radius:10px;
   transition:transform .8s cubic-bezier(.6,0,.2,1),left .8s cubic-bezier(.6,0,.2,1),top .8s cubic-bezier(.6,0,.2,1),width .8s cubic-bezier(.6,0,.2,1),height .8s cubic-bezier(.6,0,.2,1),box-shadow .8s ease,opacity .9s ease .25s}
 .flyslide.centered{box-shadow:0 40px 70px rgba(60,45,30,.28),0 8px 18px rgba(60,45,30,.16)}
@@ -169,17 +167,6 @@ body.on-home .grain{opacity:0;transition:opacity .4s}
   -webkit-mask-image:radial-gradient(ellipse 50% 50% at 50% 50%,#000 45%,rgba(0,0,0,0) 100%);mask-image:radial-gradient(ellipse 50% 50% at 50% 50%,#000 45%,rgba(0,0,0,0) 100%);
   -webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-position:center;mask-position:center;-webkit-mask-size:100% 100%;mask-size:100% 100%}
 .zoom.grow{transition:left 1.4s cubic-bezier(.5,0,.2,1),top 1.4s cubic-bezier(.5,0,.2,1),width 1.4s cubic-bezier(.5,0,.2,1),height 1.4s cubic-bezier(.5,0,.2,1),object-position 1.4s ease,opacity 1s ease,filter 1.4s ease,-webkit-mask-size 1.6s ease,mask-size 1.6s ease}
-.zoom.proj{opacity:0;border-radius:6px;mix-blend-mode:multiply;object-position:50% 62%;
-  filter:blur(2.6px) saturate(.78) contrast(.8) brightness(1.12);
-  transform:perspective(900px) rotateY(9deg) rotateX(-3deg);
-  -webkit-mask-image:radial-gradient(ellipse 50% 50% at 50% 50%,#000 62%,rgba(0,0,0,0) 100%);mask-image:radial-gradient(ellipse 50% 50% at 50% 50%,#000 62%,rgba(0,0,0,0) 100%);
-  -webkit-mask-size:100% 100%;mask-size:100% 100%;-webkit-mask-position:50% 50%;mask-position:50% 50%;
-  transition:opacity 1.8s ease,left 3s cubic-bezier(.45,0,.2,1),top 3s cubic-bezier(.45,0,.2,1),width 3s cubic-bezier(.45,0,.2,1),height 3s cubic-bezier(.45,0,.2,1),transform 3s cubic-bezier(.45,0,.2,1),filter 3s ease,-webkit-mask-size 3.6s cubic-bezier(.6,0,.3,1),mask-size 3.6s cubic-bezier(.6,0,.3,1),border-radius 3s ease}
-.zoom.proj.lit{opacity:.8}
-.zoom.proj.fill{opacity:.72;border-radius:0;transform:none;filter:blur(2px) saturate(.85) contrast(.84) brightness(1.1);-webkit-mask-size:175% 175%;mask-size:175% 175%}
-.hazy.slow{transition:opacity 2.6s ease}
-.proj{position:fixed;inset:0;width:100vw;height:100vh;z-index:3;pointer-events:none;mix-blend-mode:multiply;display:none}
-.proj.on{display:block}
 .hazy{position:fixed;inset:0;width:100vw;height:100vh;object-fit:cover;object-position:50% 62%;z-index:3;opacity:0;transition:opacity 1.8s ease}
 .hazy.on{opacity:1}
 .hazy.instant{transition:none}
@@ -189,7 +176,6 @@ body.on-home .grain{opacity:0;transition:opacity .4s}
 .dolly{transform-origin:50% 60%;animation:dolly 30s ease-in-out infinite alternate}
 @keyframes dolly{from{transform:scale(1)}to{transform:scale(1.06)}}
 .scene{position:absolute;inset:0;z-index:4}
-.scene.early .playercol,.scene.early .explore,.scene.early .memhead{visibility:hidden}
 
 .explore{position:absolute;right:5%;top:28px;z-index:8;min-height:44px;padding:0 6px;border:0;background:none;color:#2A2624;font-size:24px;cursor:pointer;text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:6px;animation:mfade 1.2s ease backwards}
 .explore:hover{opacity:.65}

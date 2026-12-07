@@ -127,9 +127,6 @@ const sfx = {
   snap() { const c = audio(); if (!c) return; const t = c.currentTime; [0, .045].forEach((o, k) => { const s = noise(c, .05), f = filtered('bandpass', k ? 2400 : 3600, 1.4), g = c.createGain(); env(g, t + o, k ? .18 : .3, .003, .045); s.connect(f).connect(g).connect(c.destination); s.start(t + o); s.stop(t + o + .06); }); },
   tap() { const c = audio(); if (!c) return; const t = c.currentTime, o = c.createOscillator(), g = c.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(950, t); o.frequency.exponentialRampToValueAtTime(480, t + .05); env(g, t, .12, .004, .07); o.connect(g).connect(c.destination); o.start(t); o.stop(t + .08); },
   whir() { const c = audio(); if (!c) return; const t = c.currentTime, o = c.createOscillator(), lp = filtered('lowpass', 600), g = c.createGain(); o.type = 'triangle'; o.frequency.setValueAtTime(50, t); o.frequency.exponentialRampToValueAtTime(190, t + 1.1); env(g, t, .05, .25, 1.5); o.connect(lp).connect(g).connect(c.destination); o.start(t); o.stop(t + 1.6); const n = noise(c, 1.5), nf = filtered('lowpass', 900), ng = c.createGain(); env(ng, t, .035, .3, 1.4); n.connect(nf).connect(ng).connect(c.destination); n.start(t); n.stop(t + 1.5); },
-  lightswitch() { const c = audio(); if (!c) return; const t = c.currentTime;
-    [[0, 4200, .55, .012], [.009, 2300, .3, .02]].forEach(([o, fq, v, d]) => { const s = noise(c, d + .02), f = filtered('bandpass', fq, 3), g = c.createGain(); env(g, t + o, v, .001, d); s.connect(f).connect(g).connect(c.destination); s.start(t + o); s.stop(t + o + d + .02); });
-    const os = c.createOscillator(), og = c.createGain(); os.type = 'sine'; os.frequency.setValueAtTime(140, t); os.frequency.exponentialRampToValueAtTime(70, t + .06); env(og, t, .35, .002, .07); os.connect(og).connect(c.destination); os.start(t); os.stop(t + .09); },
   swell() { const c = audio(); if (!c) return; const t = c.currentTime, s = noise(c, 1.6), f = c.createBiquadFilter(), g = c.createGain(); f.type = 'lowpass'; f.frequency.setValueAtTime(300, t); f.frequency.exponentialRampToValueAtTime(1600, t + 1.2); env(g, t, .07, .4, 1.5); s.connect(f).connect(g).connect(c.destination); s.start(t); s.stop(t + 1.6); }
 };
 
@@ -183,124 +180,6 @@ function moveTip(cell, e) {
   tip().style.transform = `translate(${x.toFixed(1)}px, ${(r.top - 26).toFixed(1)}px) translate(-50%, -100%)`;
 }
 function hideTip() { $('grid').classList.remove('focus'); tip().classList.remove('on'); }
-
-// ---------- projector: a soft rectangle of light that grows, its edges breaking into fine dots ----------
-let activeProj = null;
-function projector(src) {
-  const cv = $('proj'), g = cv.getContext('2d');
-  const W = window.innerWidth, H = window.innerHeight;
-  cv.width = W; cv.height = H; cv.className = 'proj on';
-  const MW = W, MH = H;                                           // the dot mask is full size: single-pixel dots
-  const mask = document.createElement('canvas'); mask.width = MW; mask.height = MH;
-  const mg = mask.getContext('2d');
-  const thr = new Float32Array(MW * MH); for (let i = 0; i < thr.length; i++) thr[i] = Math.random();
-  const img = new Image(); img.src = src;
-  // the picture is softened and colour-graded once, up front, so each frame only has to place it
-  let pre = null;
-  const prep = () => {
-    const sc = Math.min(1, 1600 / img.naturalWidth);
-    pre = document.createElement('canvas'); pre.width = Math.round(img.naturalWidth * sc); pre.height = Math.round(img.naturalHeight * sc);
-    const pg = pre.getContext('2d'); pg.filter = 'saturate(.88) contrast(.86) brightness(1.06) blur(1px)'; pg.drawImage(img, 0, 0, pre.width, pre.height);
-  };
-  if (img.complete && img.naturalWidth) prep(); else img.onload = prep;
-  let strip = null;                                               // reused pixel buffer for the dotted edges
-  // the slide's own shadow on the wall: a soft grey square with the window cut out, made once and scaled
-  const MSZ = 512, MPAD = 56, msh = document.createElement('canvas'); msh.width = msh.height = MSZ;
-  { const m = msh.getContext('2d'), inner = MSZ - 2 * MPAD;
-    m.filter = 'blur(12px)'; m.fillStyle = 'rgb(72,66,60)';
-    m.beginPath(); m.roundRect(MPAD, MPAD, inner, inner, 14); m.fill();
-    m.filter = 'blur(2.5px)'; m.globalCompositeOperation = 'destination-out';
-    m.fillRect(MPAD + inner * .14, MPAD + inner * .22, inner * .72, inner * .5); }
-  const st = { l: 0, t: 0, w: 0, h: 0, f: 3, o: 0, b: 1.4, v: 1, so: 0, am: 0 };
-  let raf = 0, alive = true, tween = null;
-  function draw() {
-    g.clearRect(0, 0, W, H);
-    if (!pre || st.w < 2) return;
-    // the picture, fitted the same way as the page background (cover, 50% 62%)
-    const iw = pre.width, ih = pre.height, sc = Math.max(st.w / iw, st.h / ih);
-    const sw = st.w / sc, sh = st.h / sc, sx = (iw - sw) * .5, sy = (ih - sh) * .62;
-    g.globalCompositeOperation = 'source-over'; g.globalAlpha = st.o;
-    if (st.b > 1.4) g.filter = `blur(${(st.b - 1).toFixed(2)}px)`;    // extra blur only while it's still small and focusing
-    g.drawImage(pre, sx, sy, sw, sh, st.l, st.t, st.w, st.h);
-    g.filter = 'none'; g.globalAlpha = 1;
-    // a soft hot spot: light is brightest in the middle and falls off toward the edges
-    g.globalCompositeOperation = 'source-atop';
-    const cx = st.l + st.w / 2, cy = st.t + st.h / 2, rr = Math.hypot(st.w, st.h) / 2;
-    const hot = g.createRadialGradient(cx, cy, rr * .15, cx, cy, rr);
-    hot.addColorStop(0, 'rgba(255,246,228,.10)'); hot.addColorStop(1, `rgba(70,55,40,${(.22 * st.v).toFixed(3)})`);
-    g.fillStyle = hot; g.fillRect(st.l, st.t, st.w, st.h);
-    // edge mask: solid inside, breaking into many fine dots across the feather
-    const l = st.l, t = st.t, r = st.l + st.w, b = st.t + st.h, f = Math.max(1, st.f);
-    mg.clearRect(0, 0, MW, MH);
-    mg.fillStyle = '#000';
-    if (r - l > 2 * f && b - t > 2 * f) mg.fillRect(Math.ceil(l + f), Math.ceil(t + f), Math.floor(r - l - 2 * f), Math.floor(b - t - 2 * f));
-    const x0 = Math.max(0, Math.floor(l)), x1 = Math.min(MW, Math.ceil(r)), y0 = Math.max(0, Math.floor(t)), y1 = Math.min(MH, Math.ceil(b));
-    const band = (bx0, by0, bx1, by1) => {
-      bx0 = Math.max(bx0, x0); by0 = Math.max(by0, y0); bx1 = Math.min(bx1, x1); by1 = Math.min(by1, y1);
-      const bw = bx1 - bx0, bh = by1 - by0; if (bw <= 0 || bh <= 0) return;
-      if (!strip || strip.width < bw || strip.height < bh) strip = mg.createImageData(Math.max(bw, strip ? strip.width : 0), Math.max(bh, strip ? strip.height : 0));
-      const id = strip, d = id.data, SW = id.width;
-      d.fill(0, 0, SW * bh * 4);
-      for (let y = by0; y < by1; y++) {
-        const dy = Math.min(y + .5 - t, b - y - .5);
-        for (let x = bx0; x < bx1; x++) {
-          const dd = Math.min(dy, x + .5 - l, r - x - .5);
-          if (dd <= 0) continue;
-          const sN = dd / f, o = ((y - by0) * SW + (x - bx0)) * 4 + 3;
-          if (sN >= 1 || thr[y * MW + x] < Math.sqrt(sN) * sN ** .05) d[o] = 255;   // dense inside, thinning toward the edge
-        }
-      }
-      mg.putImageData(id, bx0, by0, 0, 0, bw, bh);
-    };
-    const fi = Math.ceil(f) + 1;
-    band(x0, y0, x1, Math.ceil(t) + fi);                   // top
-    band(x0, Math.floor(b) - fi, x1, y1);                  // bottom
-    band(x0, Math.ceil(t) + fi, Math.ceil(l) + fi, Math.floor(b) - fi);   // left
-    band(Math.floor(r) - fi, Math.ceil(t) + fi, x1, Math.floor(b) - fi);  // right
-    g.globalCompositeOperation = 'destination-in';
-    g.drawImage(mask, 0, 0);
-    // behind the picture: the slide's shadow around it, and the dimmer room outside the beam of light
-    g.globalCompositeOperation = 'destination-over';
-    if (st.so > .005) {
-      const mw = st.w / .72, mh = st.h / .5, pad = mw * MPAD / (MSZ - 2 * MPAD), padh = mh * MPAD / (MSZ - 2 * MPAD);
-      g.globalAlpha = st.so;
-      g.drawImage(msh, st.l - .14 * mw - pad, st.t - .22 * mh - padh, mw + 2 * pad, mh + 2 * padh);
-      g.globalAlpha = 1;
-    }
-    if (st.am > .005) {
-      const beam = g.createRadialGradient(cx - st.w * .2, cy - st.h * .2, rr * .6, cx, cy, Math.max(W, H) * .9);
-      beam.addColorStop(0, 'rgba(60,55,50,0)'); beam.addColorStop(1, `rgba(60,55,50,${st.am.toFixed(3)})`);
-      g.fillStyle = beam; g.fillRect(0, 0, W, H);
-    }
-    g.globalCompositeOperation = 'source-over';
-  }
-  const ease = (x) => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
-  function loop(now) {
-    if (!alive) return;
-    if (tween) {
-      const k = tween.dur ? Math.min(1, (now - tween.start) / tween.dur) : 1, e = ease(k);
-      for (const key in tween.to) st[key] = tween.from[key] + (tween.to[key] - tween.from[key]) * e;
-      if (k >= 1) { const done = tween.done; tween = null; done(); }
-    }
-    draw(); raf = requestAnimationFrame(loop);
-  }
-  raf = requestAnimationFrame(loop);
-  const api = {
-    set(r, f, o, b) { Object.assign(st, r, { f, o, b }); },
-    to(target, dur) {
-      return new Promise((done) => {
-        if (tween) tween.done();
-        const from = {}; for (const key in target) from[key] = st[key];
-        tween = { from, to: target, dur, start: performance.now(), done };
-      });
-    },
-    dark() { if (tween) { const d = tween.done; tween = null; d(); } Object.assign(st, { so: 0, am: 0, o: Math.max(st.o, .95), v: .4 }); cv.classList.add('lit-dark'); },
-    stop() { alive = false; cancelAnimationFrame(raf); if (tween) tween.done(); tween = null; cv.className = 'proj'; g.clearRect(0, 0, W, H); },
-  };
-  if (activeProj) activeProj.stop();
-  activeProj = api;
-  return api;
-}
 
 let landed = 0;
 function buildGrid() {
@@ -429,51 +308,22 @@ async function enterMemory(id, cell, btn, k) {
   // the rest of the homepage fades to white as the card flies in
   $('veil').classList.add('on');
   await wait(860);
-  // the slide is held up to the light: a small rectangle of the place appears on the wall behind it
-  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const pw0 = S * 1.05, ph0 = pw0 / 1.42;
-  const P = projector(m.background);
-  const pl = C.l + S / 2 - pw0 / 2 - S * .5, pt = C.t + S / 2 - ph0 / 2 - S * .36;
-  P.set({ l: pl + 26, t: pt + 18, w: pw0 * .96, h: ph0 * .96 }, .5, 0, 7);   // crisp edges to begin with
-  (async () => {
-    if (reduce) { await P.to({ l: pl, t: pt, w: pw0, h: ph0, o: .82, b: 1.4, so: .3, am: .08 }, 0); return; }
-    await P.to({ o: .34, b: 6, so: .12, am: .03 }, 160);      // the light catches the slide, flickering
-    await P.to({ o: .14, so: .05, am: .01 }, 110);
-    await P.to({ o: .55, b: 5, so: .2, am: .05 }, 220);
-    await P.to({ o: .42, so: .16, am: .04 }, 120);
-    await P.to({ l: pl, t: pt, w: pw0, h: ph0, o: .82, b: 1.3, so: .3, am: .08 }, 1100);   // it drifts with the hand and comes into focus
-  })();
 
-  // timed to the soundtrack: the slide is lowered on the first swell while the projection grows,
-  // its edges breaking into fine dots, until it fills the room and becomes the place itself.
+  // timed to the soundtrack: the card crumbles on the first swell,
+  // a quiet white pause, then the street forms on the second swell
   $('mem-title').textContent = m.title; $('mem-date').textContent = m.date; $('mem-blurb').textContent = m.blurb;
   setTrack(-1, true);
-  await wait(1700);
-  // click: the room lights go off. The wall goes black, the slide is gone, only its picture is left glowing
-  sfx.lightswitch();
-  $('veil').classList.add('dark');
-  fly.style.transition = 'none'; fly.style.visibility = 'hidden'; fly.style.display = 'none';
-  P.dark();
-  await wait(reduce ? 0 : 650);
-  // the objects of the place appear inside the projection, small, and float outward with it as it grows
-  const items = $('items'), scene = $('scene');
-  buildItems(m);
-  scene.classList.add('early'); scene.hidden = false;
-  items.style.transition = 'none'; items.style.transformOrigin = '0 0';
-  items.style.transform = `translate(${pl}px, ${pt}px) scale(${pw0 / vw}, ${ph0 / vh})`;
-  void items.offsetWidth;
-  items.style.transition = reduce ? 'none' : 'transform 3.4s cubic-bezier(.65,0,.35,1)';
-  items.style.transform = '';
-  const grow = P.to({ l: 0, t: 0, w: vw, h: vh, f: Math.min(vw, vh) * .22, o: 1, b: .6 }, reduce ? 0 : 3400);   // it grows to fill the dark room
-  await wait(reduce ? 0 : 2300);
-  const h = $('hazy'); h.classList.add('slow', 'on');          // and slowly becomes the place itself
+  await wait(300);
+  crumble(fly, 2000);
+  await wait(3700);
+  const formed = dreamIn($('hazy'));
   await wait(450);
-  scene.classList.remove('early'); void scene.offsetWidth; scene.classList.add('loaded');   // the player and tag arrive last
-  await grow; await wait(1800);
-  items.style.transition = '';
-  P.stop();
+  buildItems(m);
+  $('scene').hidden = false; void $('scene').offsetWidth; $('scene').classList.add('loaded');
+  await formed;
   fly.classList.add('gone');
-  h.classList.add('dolly');
+  $('hazy').classList.add('on', 'instant'); $('dream').className = 'dream';
+  $('hazy').classList.add('dolly');
   $('explore').focus({ preventScroll: true });
   busy = false;
 }
@@ -544,10 +394,9 @@ async function exitMemory() {
   sfx.tap(); stopSpotify();
   $('memory').classList.add('closing');
   await wait(700);
-  $('dream').className = 'dream'; if (activeProj) { activeProj.stop(); activeProj = null; }
-  const f = $('fly'); f.style.filter = ''; f.style.visibility = ''; f.style.transition = ''; f.style.transform = ''; f.style.opacity = ''; f.style.display = '';
+  $('dream').className = 'dream'; const f = $('fly'); f.style.filter = ''; f.style.visibility = ''; f.style.transition = '';
   $('memory').hidden = true; $('scene').hidden = true; $('scene').classList.remove('loaded');
-  $('veil').classList.remove('on', 'dark'); $('scene').classList.remove('early'); $('items').style.transform = ''; $('items').style.transition = ''; $('hazy').className = 'hazy'; $('zoom').className = 'zoom'; $('zoom').removeAttribute('style');
+  $('veil').classList.remove('on'); $('hazy').className = 'hazy'; $('zoom').className = 'zoom'; $('zoom').removeAttribute('style');
   $('items').innerHTML = '';
   if (lastBtn) { lastBtn.style.visibility = ''; lastBtn.style.transform = ''; lastBtn.classList.remove('up'); }
   if (lastCell) { delete lastCell.dataset.busy; lastCell.classList.remove('lifted'); }
@@ -604,7 +453,7 @@ function buildItems(m) {
   order.forEach((el, n) => {
     const inner = el.querySelector('.mitem-in');
     inner.classList.add('dotin');
-    setTimeout(() => { inner.style.opacity = '1'; grain(inner, 'in', 1100 + Math.random() * 400, 11 + n * 5); }, 150 + n * 180 + Math.random() * 120);
+    setTimeout(() => { inner.style.opacity = '1'; grain(inner, 'in', 900 + Math.random() * 300, 11 + n * 5); }, 500 + n * 260 + Math.random() * 120);
   });
 }
 
