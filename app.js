@@ -46,7 +46,7 @@ const MEMORIES = {
 const PAPERS = ['#F6F3EC', '#EDE6D6', '#F9F8F4', '#E8E6E1', '#F3EEE3', '#E4DED2', '#F7F4EE', '#ECE9E3'];
 // slides in focus whose memory page isn't built yet: shown on the pile, not openable
 const UPCOMING = {
-  sapporo: { title: "let's go to sapporo", card: { num: '02', date: '02.26', stamp: "let's go to sapporo", printed: true, photo: 'assets/sapporo-photo.jpg', pos: '50% 74%' } },
+  sapporo: { title: 'shall we go to sapporo?', card: { num: '02', date: '02.26', stamp: 'shall we go to sapporo?', printed: true, photo: 'assets/sapporo-photo.jpg', pos: '50% 74%' } },
 };
 const SCATTER = [
   { id: null,     x: 17, y: 27, r: -17, z: 1, m: { x: 75, y: 16, r: 11 },  print: 'plain',   num: '05', date: 'SEP 81', look: 'sage' },
