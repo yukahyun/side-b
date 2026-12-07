@@ -469,6 +469,7 @@ function buildItems(m) {
     const p = phone ? it.mpos : it.pos, d = DRIFT[i % DRIFT.length];
     const el = document.createElement('div');
     el.className = 'mitem';
+    el.style.setProperty('--depth', depthOf(m.items, i).toFixed(2));
     el.style.left = p.left; el.style.top = p.top; el.style.width = p.size;
     if (it.tilt) el.style.rotate = it.tilt;
     el.style.zIndex = it.z || 3;
@@ -486,10 +487,10 @@ function buildItems(m) {
         </div>
       </div>`;
     const b = el.querySelector('.mbtn');
-    b.addEventListener('pointerenter', () => { if (!el.classList.contains('hot')) sfx.tick(); el.classList.add('hot'); });
-    b.addEventListener('pointerleave', () => el.classList.remove('hot'));
-    b.addEventListener('focus', () => el.classList.add('hot'));
-    b.addEventListener('blur', () => el.classList.remove('hot'));
+    b.addEventListener('pointerenter', () => { if (!el.classList.contains('hot')) sfx.tick(); el.classList.add('hot'); wrap.classList.add('focus'); });
+    b.addEventListener('pointerleave', () => { el.classList.remove('hot'); wrap.classList.remove('focus'); });
+    b.addEventListener('focus', () => { el.classList.add('hot'); wrap.classList.add('focus'); });
+    b.addEventListener('blur', () => { el.classList.remove('hot'); wrap.classList.remove('focus'); });
     b.addEventListener('click', () => { if (track !== i) setTrack(i); });
     wrap.append(el);
   });
@@ -500,6 +501,50 @@ function buildItems(m) {
     inner.classList.add('dotin');
     setTimeout(() => { inner.style.opacity = '1'; grain(inner, 'in', 900 + Math.random() * 300, 11 + n * 5); }, 500 + n * 260 + Math.random() * 120);
   });
+  startFloat();
+}
+
+/* ---------- floating: depth, wandering drift, parallax ---------- */
+// near objects (higher z) are sharp and move more; far ones are smaller, softer and slower
+function depthOf(items, i) {
+  const zs = items.map((it) => it.z || 3), lo = Math.min(...zs), hi = Math.max(...zs);
+  if (hi === lo) return .4;
+  return 1 - ((items[i].z || 3) - lo) / (hi - lo);             // 0 = nearest, 1 = farthest
+}
+let floatRAF = 0, look = { x: 0, y: 0 }, lookTo = { x: 0, y: 0 };
+window.addEventListener('pointermove', (e) => {
+  if (e.pointerType !== 'mouse') return;
+  lookTo.x = e.clientX / innerWidth - .5; lookTo.y = e.clientY / innerHeight - .5;
+});
+window.addEventListener('deviceorientation', (e) => {              // phones that share tilt without asking
+  if (e.gamma == null) return;
+  lookTo.x = Math.max(-.5, Math.min(.5, e.gamma / 50)); lookTo.y = Math.max(-.5, Math.min(.5, (e.beta - 45) / 60));
+});
+function startFloat() {
+  cancelAnimationFrame(floatRAF);
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const els = [...$('items').children].map((el, i) => {
+    const r = (a, b) => a + Math.random() * (b - a);
+    const depth = parseFloat(el.style.getPropertyValue('--depth')) || 0;
+    // a few slow waves at unrelated speeds per object, so the path never quite repeats
+    const wave = () => [r(.035, .07), r(.09, .15), r(.17, .26)].map((f) => ({ f, p: r(0, 6.28) }));
+    return { node: el.querySelector('.dx'), depth, wx: wave(), wy: wave(), wr: wave(), amp: 1.15 - depth * .55 };
+  });
+  const t0 = performance.now();
+  (function frame(now) {
+    if (!els.length || !els[0].node.isConnected) return;
+    const t = (now - t0) / 1000;
+    look.x += (lookTo.x - look.x) * .04; look.y += (lookTo.y - look.y) * .04;
+    const sum = (w) => w[0] && (Math.sin(t * 6.28 * w[0].f + w[0].p) * .6 + Math.sin(t * 6.28 * w[1].f + w[1].p) * .3 + Math.sin(t * 6.28 * w[2].f + w[2].p) * .1);
+    for (const o of els) {
+      const near = 1 - o.depth;
+      const x = sum(o.wx) * 30 * o.amp - look.x * (10 + near * 46);
+      const y = sum(o.wy) * 24 * o.amp - look.y * (8 + near * 34);
+      const rot = sum(o.wr) * 3.2;
+      o.node.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) rotate(${rot.toFixed(2)}deg)`;
+    }
+    floatRAF = requestAnimationFrame(frame);
+  })(t0);
 }
 
 /* ---------- spotify player (inside the tag) ---------- */
