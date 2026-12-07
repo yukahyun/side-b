@@ -123,7 +123,9 @@ document.querySelectorAll('.card-dark, .card-light').forEach((el, i) => el.inser
 
 /* ---------- sound ---------- */
 let ac = null;
+let muted = false; try { muted = localStorage.getItem('sideb-muted') === '1'; } catch (e) {}
 function audio() {
+  if (muted) return null;
   if (!ac) { const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null; ac = new AC(); }
   if (ac.state === 'suspended') ac.resume();
   return ac;
@@ -150,10 +152,11 @@ const swipeSound = new Audio('assets/swipe.mp3');
 swipeSound.preload = 'auto';
 const dreamAudio = new Audio('assets/dream-swell.mp3');
 dreamAudio.preload = 'auto'; dreamAudio.volume = .9;
-function playDream() { try { dreamAudio.currentTime = 0; dreamAudio.play().catch(() => {}); } catch (e) {} }
+function playDream() { if (muted) return; try { dreamAudio.currentTime = 0; dreamAudio.play().catch(() => {}); } catch (e) {} }
 function stopDream() { try { dreamAudio.pause(); } catch (e) {} }
 
 function playSwipe() {
+  if (muted) return;
   try { swipeSound.currentTime = 0; swipeSound.volume = 0.85; const p = swipeSound.play(); if (p) p.catch(() => sfx.rustle()); }
   catch (e) { sfx.rustle(); }
 }
@@ -231,6 +234,7 @@ function buildGrid() {
     }
 
     const btn = document.createElement('button');
+    if (id) { btn.dataset.id = id; btn.dataset.k = k; }
     btn.type = 'button';
     let inner = '';
     if (id === 'readme') {                         // a folded note in the same grid paper as the handwritten letter
@@ -244,6 +248,7 @@ function buildGrid() {
       const mem = MEMORIES[id] || UPCOMING[id], c = mem.card;
       btn.setAttribute('aria-label', UPCOMING[id] ? mem.title + ' (coming soon)' : 'Open memory: ' + mem.title);
       inner += `<div class="labels stamped" aria-hidden="true"><span>${c.num}</span><span>${c.date}</span></div><div class="win"><img src="${c.photo}" alt=""${c.pos ? ` style="object-position:${c.pos}"` : ''}><span class="holo"></span></div><p class="stamp${c.printed ? ' printed' : ''}" aria-hidden="true">${c.stamp}</p>`;
+      if (UPCOMING[id]) inner += `<span class="soon" aria-hidden="true">coming soon</span>`;
     }
     btn.innerHTML = inner;
     // a mount with an open window: the film sits behind it and both move together on hover
@@ -273,12 +278,29 @@ function buildGrid() {
     cell.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse' && !cell.dataset.busy) showTip(cell, tipText, e); });
     cell.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse' && !cell.dataset.busy) moveTip(cell, e); });
     btn.addEventListener('click', () => {
+      dismissHint();
       if (id === 'readme') openReadme();
-      else if (UPCOMING[id]) sfx.tap();
+      else if (UPCOMING[id]) { sfx.tap(); cell.classList.remove('nudge'); void cell.offsetWidth; cell.classList.add('nudge'); }
       else enterMemory(id, cell, btn, k);
     });
   });
 }
+
+function paintSound() {
+  const b = $('sound'); b.setAttribute('aria-pressed', String(!muted));
+  b.textContent = muted ? 'sound off' : 'sound on'; b.classList.toggle('off', muted);
+}
+$('sound').addEventListener('click', () => {
+  muted = !muted; try { localStorage.setItem('sideb-muted', muted ? '1' : '0'); } catch (e) {}
+  if (muted) stopDream(); else sfx.tap();
+  paintSound();
+});
+paintSound();
+
+// first visit: a quiet line telling people the slides open (phones have no hover to hint it)
+let hintSeen = false; try { hintSeen = localStorage.getItem('sideb-hint') === '1'; } catch (e) {}
+function showHint() { if (!hintSeen) $('hint').classList.add('on'); }
+function dismissHint() { if (hintSeen) return; hintSeen = true; $('hint').classList.remove('on'); try { localStorage.setItem('sideb-hint', '1'); } catch (e) {} }
 
 /* ---------- read me ---------- */
 function openReadme() { playSwipe(); $('readme').hidden = false; $('readme-close').focus(); }
@@ -291,8 +313,9 @@ let current = null, track = -1, busy = false, lastCell = null, lastBtn = null;
 
 function setRect(el, r) { el.style.left = r.l + 'px'; el.style.top = r.t + 'px'; el.style.width = r.w + 'px'; el.style.height = r.h + 'px'; }
 
-async function enterMemory(id, cell, btn, k) {
+async function enterMemory(id, cell, btn, k, fromHistory) {
   if (busy) return; busy = true;
+  if (!fromHistory) history.pushState({ mem: id }, '', '#' + id);
   const m = MEMORIES[id]; current = m; lastCell = cell; lastBtn = btn;
   playSwipe();
   document.body.classList.remove('on-home'); hideTip();
@@ -448,11 +471,29 @@ async function exitMemory() {
   current = null; busy = false;
   if (lastBtn) lastBtn.focus({ preventScroll: true });
 }
-$('explore').addEventListener('click', exitMemory);
+// leaving goes through the browser history, so the back button / swipe and this link do the same thing
+function leaveMemory() { if (history.state && history.state.mem) history.back(); else { history.replaceState(null, '', location.pathname + location.search); exitMemory(); } }
+$('explore').addEventListener('click', leaveMemory);
+window.addEventListener('popstate', () => {
+  const want = history.state && history.state.mem;
+  const go = () => {
+    if (busy) return setTimeout(go, 200);
+    if (current && !want) exitMemory();
+    else if (!current && want) openById(want);
+  };
+  go();
+});
+function openById(id) {
+  const btn = document.querySelector(`#grid [data-id="${id}"]`);
+  if (!btn || !MEMORIES[id]) return false;
+  btn.closest('.cell').dataset.busy = '1';
+  enterMemory(id, btn.closest('.cell'), btn, +btn.dataset.k, true);
+  return true;
+}
 document.addEventListener('keydown', (e) => {
   if (e.key !== 'Escape') return;
   if (!$('readme').hidden) closeReadme();
-  else if (current) exitMemory();
+  else if (current) leaveMemory();
 });
 
 /* ---------- floating things ---------- */
@@ -575,6 +616,7 @@ const spUri = (link) => { const m = String(link || '').match(/track[/:]([A-Za-z0
 function playSpotify(link) {
   const uri = spUri(link);
   $('sp-wrap').hidden = !uri;
+  $('sp-open').hidden = !uri; if (uri) $('sp-open').href = 'https://open.spotify.com/track/' + uri.split(':').pop();
   if (!uri) { if (spCtl) spCtl.pause(); return; }
   spWanted = link;
   if (!spApi) return;                       // script still loading; plays when ready
@@ -605,7 +647,7 @@ function fitPlayer() {
 window.addEventListener('resize', fitPlayer);
 
 function fillTag(i) {
-  if (i < 0) { $('tag-idle').hidden = false; $('tag-playing').hidden = true; $('sp-wrap').hidden = true; fitPlayer(); return; }
+  if (i < 0) { $('tag-idle').hidden = false; $('tag-playing').hidden = true; $('sp-wrap').hidden = true; $('sp-open').hidden = true; fitPlayer(); return; }
   const it = current.items[i];
   $('np-label').textContent = it.label || ''; $('np-label').hidden = !it.label; $('np-note').textContent = it.note;
   $('tag-idle').hidden = true; $('tag-playing').hidden = false;
@@ -642,4 +684,9 @@ function setTrack(i, silent) {
 }
 
 buildGrid(); fitStamps();
-setTimeout(() => $('grid').classList.add('settled'), window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : landed + 150);
+setTimeout(() => {
+  $('grid').classList.add('settled');
+  showHint();
+  const id = location.hash.slice(1);                          // a shared link to one trip opens it, with the slides underneath
+  if (id && MEMORIES[id]) { history.replaceState(null, '', location.pathname + location.search); history.pushState({ mem: id }, '', '#' + id); openById(id); }
+}, window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : landed + 150);
