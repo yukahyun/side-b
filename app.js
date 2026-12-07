@@ -248,7 +248,7 @@ function buildGrid() {
       inner = paper(k) + PRINTS[spot.print];
       const mem = MEMORIES[id] || UPCOMING[id], c = mem.card;
       btn.setAttribute('aria-label', UPCOMING[id] ? mem.title + ' (coming soon)' : 'Open memory: ' + mem.title);
-      inner += `<div class="labels stamped" aria-hidden="true"><span>${c.num}</span><span>${c.date}</span></div><div class="win"><img src="${c.photo}" alt="" style="${c.pos ? `object-position:${c.pos};` : ''}${c.bw ? 'filter:grayscale(1) contrast(.72) brightness(1.14) blur(.4px)' : ''}"><span class="holo"></span></div><p class="stamp${c.printed ? ' printed' : ''}" aria-hidden="true">${c.stamp}</p>`;
+      inner += `<div class="labels stamped" aria-hidden="true"><span>${c.num}</span><span>${c.date}</span></div><div class="win"><img src="${c.photo}" alt="" style="${c.pos ? `object-position:${c.pos};` : ''}${c.bw ? 'filter:grayscale(1) contrast(.6) brightness(1.2) blur(.4px)' : ''}"><span class="holo"></span></div><p class="stamp${c.printed ? ' printed' : ''}" aria-hidden="true">${c.stamp}</p>`;
     }
     btn.innerHTML = inner;
     // a mount with an open window: the film sits behind it and both move together on hover
@@ -333,7 +333,7 @@ async function enterMemory(id, cell, btn, k, fromHistory) {
   fly.insertAdjacentHTML('afterbegin', paper(k));
   btn.querySelectorAll('.print').forEach((pr) => fly.append(pr.cloneNode(true)));
   fly.style.background = btn.style.background; fly.style.borderRadius = btn.style.borderRadius;
-  $('fly-num').textContent = m.card.num; $('fly-date').textContent = m.card.date; $('fly-stamp').textContent = m.card.stamp; $('fly-stamp').className = 'stamp' + (m.card.printed ? ' printed' : ''); $('fly-img').src = m.card.photo; $('fly-img').style.objectPosition = m.card.pos || ''; $('fly-img').style.filter = m.card.bw ? 'grayscale(1) contrast(.72) brightness(1.14) blur(.4px)' : '';
+  $('fly-num').textContent = m.card.num; $('fly-date').textContent = m.card.date; $('fly-stamp').textContent = m.card.stamp; $('fly-stamp').className = 'stamp' + (m.card.printed ? ' printed' : ''); $('fly-img').src = m.card.photo; $('fly-img').style.objectPosition = m.card.pos || ''; $('fly-img').style.filter = m.card.bw ? 'grayscale(1) contrast(.6) brightness(1.2) blur(.4px)' : '';
   const gs = cell.querySelector('.stamp'); if (gs) { $('fly-stamp').style.fontSize = gs.style.fontSize; $('fly-stamp').style.top = gs.style.top; $('fly-stamp').style.bottom = gs.style.bottom; }
   fly.className = 'flyslide card-light'; fly.style.transition = 'none';
   setRect(fly, { l: br.left + br.width / 2 - bw / 2, t: br.top + br.height / 2 - bh / 2, w: bw, h: bh });
