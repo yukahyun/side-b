@@ -20,33 +20,34 @@ const MEMORIES = {
   taiwan: {
     card: { num: '01', date: '10.26', stamp: 'summer days in taiwan', printed: true, photo: 'assets/taiwan-photo.jpg' },
     background: 'assets/taiwan-hazy.webp',
+    phoneH: 1000,     // on phones the page scrolls a little so the tag can stay readable above the lower objects
     title: 'summer days in taiwan',
     date: '10.2026',
     blurb: 'pushed off the start of fall by spending a hot, humid week in taiwan. my days were filled with cheap yummy bites, fun adventures, and great company :) it was quite a healing trip, and the perfect way to close out my summer.',
     items: [
       { name: 'the balls', img: 'assets/balls.webp', label: 'location · hayashi dept store',
         note: 'we spent so much time wandering through every floor of this department store, wanting to buy everything we saw. it was such a nice, cool break from the heat and humidity.', z: 5,
-        pos: { left: '76%', top: '50%', size: 'min(210px, 30vw)' }, mpos: { left: '76%', top: '67%', size: '36vw' },
+        pos: { left: '76%', top: '50%', size: 'min(210px, 30vw)' }, mpos: { left: '76%', top: '69%', size: '36vw' },
         song: { title: 'Oh, My Life', artist: 'Cosmos People', cover: 'assets/cover-ohmylife.jpg', spotify: 'https://open.spotify.com/track/3Tflpdjw8qA8WjYR3FgYmq' } },
       { name: 'the snails', img: 'assets/snails.webp', label: 'location · snail alley',
         note: 'a quiet, maze-like alley full of charming small businesses! we spent a while hunting for snail art (and real snails), and part of me felt like a little kid again.',
-        pos: { left: '20%', top: '44%', size: 'min(240px, 34vw)' }, mpos: { left: '24%', top: '68%', size: '38vw' },
+        pos: { left: '20%', top: '44%', size: 'min(240px, 34vw)' }, mpos: { left: '24%', top: '70%', size: '38vw' },
         song: { title: 'Maybe Maybe', artist: 'The Chairs', cover: 'assets/cover-maybe.jpg', spotify: 'https://open.spotify.com/track/55e4I1RfHjQT1XAf7glB2J' } },
       { name: 'the surfboards', img: 'assets/surfboards.webp', label: 'location · waiao beach',
         note: 'this was my first time surfing! i never knew something could feel so calming and so frightening at the same time. thankfully the waves were gentle, and i found out i have a great sense of balance!', tilt: '-20deg',
-        pos: { left: '30%', top: '74%', size: 'min(380px, 44vw)' }, mpos: { left: '27%', top: '85%', size: '40vw' },
+        pos: { left: '30%', top: '74%', size: 'min(380px, 44vw)' }, mpos: { left: '27%', top: '88%', size: '40vw' },
         song: { title: '海浪', artist: 'deca joins', cover: 'assets/cover-hailang.jpg', spotify: 'https://open.spotify.com/track/5EpLeWSwqOG0mZW0R4WdKQ' } },
       { name: 'the lantern', img: 'assets/lantern.webp', label: 'location · jiufen',
         note: 'we took a bus up the steep, winding mountain road to Jiufen, and arrived just in time to catch the sunset (and snap a million photos)',
-        pos: { left: '29%', top: '15%', size: 'min(230px, 32vw)' }, mpos: { left: '16%', top: '24%', size: '30vw' },
+        pos: { left: '29%', top: '15%', size: 'min(230px, 32vw)' }, mpos: { left: '16%', top: '18%', size: '30vw' },
         song: { title: 'Bluebird', artist: '落日飛車 Sunset Rollercoaster', cover: 'assets/cover-bluebird.jpg', spotify: 'https://open.spotify.com/track/3jgZYDYIEthcx7BrDOzPCl' } },
       { name: 'the walking man', img: 'assets/walking-signal.webp', label: 'location · bar pine松',
         note: "this was without a doubt one of the best bars i've been to. the cocktails were so interesting and well thought out, and the menu design was insanely creative.",
-        pos: { left: 'max(79%, calc(50% + 330px))', top: '82%', size: 'min(240px, 32vw)' }, mpos: { left: '75%', top: '86%', size: '34vw' },
+        pos: { left: 'max(79%, calc(50% + 330px))', top: '82%', size: 'min(240px, 32vw)' }, mpos: { left: '75%', top: '89%', size: '34vw' },
         song: { title: 'Vanilla', artist: '落日飛車 Sunset Rollercoaster', cover: 'assets/cover-vanilla.jpg', spotify: 'https://open.spotify.com/track/5GYVRgPzH63t7i0873LwYm' } },
       { name: 'the mirror', img: 'assets/mirror.webp', label: 'location · chengnan village',
         note: "the first full day of our trip. we'd just finished surfing, then had what might be the best bowl of chicken noodle soup of my life, served right in front of someone's home",
-        pos: { left: '72%', top: '16%', size: 'min(230px, 30vw)' }, mpos: { left: '81%', top: '24%', size: '30vw' },
+        pos: { left: '72%', top: '16%', size: 'min(230px, 30vw)' }, mpos: { left: '84%', top: '18%', size: '30vw' },
         song: { title: 'Finger', artist: 'Elephant Gym', cover: 'assets/cover-finger.jpg', spotify: 'https://open.spotify.com/track/3Of8Z34kYIFKzm025HtkiH' } }
     ]
   }
@@ -528,6 +529,9 @@ const DRIFT = [
 function buildItems(m) {
   const wrap = $('items'); wrap.innerHTML = '';
   const phone = isPhone();
+  $('scene').classList.toggle('tall', phone && !!m.phoneH);
+  $('scene').style.setProperty('--scene-h', (m.phoneH || 0) + 'px');
+  $('memory').scrollTop = 0;
   m.items.forEach((it, i) => {
     const p = phone ? it.mpos : it.pos, d = DRIFT[i % DRIFT.length];
     const el = document.createElement('div');
@@ -678,7 +682,7 @@ function fitPlayer() {
   const r = col.getBoundingClientRect();
   const spare = $('sp-wrap').hidden ? 92 : 0;        // keep space for the player so nothing jumps when it appears
   const need = r.height + spare, room = window.innerHeight - r.top - 16;
-  col.style.scale = need > room ? String(Math.max(.6, room / need)) : '';
+  col.style.scale = need > room ? String(Math.max(.8, room / need)) : '';
 }
 window.addEventListener('resize', fitPlayer);
 
