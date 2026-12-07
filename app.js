@@ -6,6 +6,15 @@
    mpos: where it floats on a phone
    ============================================================ */
 const MEMORIES = {
+  sapporo: {
+    card: { num: '02', date: '02.26', stamp: 'shall we go to sapporo?', printed: true, photo: 'assets/sapporo-photo.jpg', pos: '50% 74%' },
+    background: 'assets/sapporo-hazy.webp',
+    title: 'winter in sapporo',
+    date: '02/2026',
+    blurb: '',
+    hint: '(objects from this trip are on their way)',
+    items: [],
+  },
   taiwan: {
     card: { num: '01', date: '10.26', stamp: 'summer days in taiwan', printed: true, photo: 'assets/taiwan-photo.jpg' },
     background: 'assets/taiwan-hazy.webp',
@@ -46,7 +55,6 @@ const MEMORIES = {
 const PAPERS = ['#F6F3EC', '#EDE6D6', '#F9F8F4', '#E8E6E1', '#F3EEE3', '#E4DED2', '#F7F4EE', '#ECE9E3'];
 // slides in focus whose memory page isn't built yet: shown on the pile, not openable
 const UPCOMING = {
-  sapporo: { title: 'shall we go to sapporo?', card: { num: '02', date: '02.26', stamp: 'shall we go to sapporo?', printed: true, photo: 'assets/sapporo-photo.jpg', pos: '50% 74%' } },
 };
 const SCATTER = [
   { id: null,     x: 17, y: 27, r: -17, z: 1, m: { x: 75, y: 16, r: 11 },  print: 'plain',   num: '05', date: 'SEP 81', look: 'sage' },
@@ -299,7 +307,7 @@ async function enterMemory(id, cell, btn, k) {
   fly.insertAdjacentHTML('afterbegin', paper(k));
   btn.querySelectorAll('.print').forEach((pr) => fly.append(pr.cloneNode(true)));
   fly.style.background = btn.style.background; fly.style.borderRadius = btn.style.borderRadius;
-  $('fly-num').textContent = m.card.num; $('fly-date').textContent = m.card.date; $('fly-stamp').textContent = m.card.stamp; $('fly-stamp').className = 'stamp' + (m.card.printed ? ' printed' : ''); $('fly-img').src = m.card.photo;
+  $('fly-num').textContent = m.card.num; $('fly-date').textContent = m.card.date; $('fly-stamp').textContent = m.card.stamp; $('fly-stamp').className = 'stamp' + (m.card.printed ? ' printed' : ''); $('fly-img').src = m.card.photo; $('fly-img').style.objectPosition = m.card.pos || '';
   const gs = cell.querySelector('.stamp'); if (gs) { $('fly-stamp').style.fontSize = gs.style.fontSize; $('fly-stamp').style.top = gs.style.top; $('fly-stamp').style.bottom = gs.style.bottom; }
   fly.className = 'flyslide card-light'; fly.style.transition = 'none';
   setRect(fly, { l: br.left + br.width / 2 - bw / 2, t: br.top + br.height / 2 - bh / 2, w: bw, h: bh });
@@ -315,7 +323,8 @@ async function enterMemory(id, cell, btn, k) {
   await wait(860);
 
   // the slide grows until its photo window fills the whole screen, then the photo melts into the place
-  $('mem-title').textContent = m.title; $('mem-date').textContent = m.date; $('mem-blurb').textContent = m.blurb;
+  $('mem-title').textContent = m.title; $('mem-date').textContent = m.date; $('mem-blurb').textContent = m.blurb; $('mem-blurb').hidden = !m.blurb;
+  $('idle-hint').textContent = m.hint || '(click an object to relive a piece of this trip)';
   setTrack(-1, true);
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   await wait(reduce ? 0 : 120);
