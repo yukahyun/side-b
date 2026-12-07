@@ -356,21 +356,32 @@ async function enterMemory(id, cell, btn, k, fromHistory) {
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   await wait(reduce ? 0 : 120);
   const big = Math.max(vw / .72, vh / .5) * 1.02;                       // the window is 72% x 50% of the card
-  fly.style.transition = reduce ? 'none' : 'left 1.3s cubic-bezier(.7,0,.25,1), top 1.3s cubic-bezier(.7,0,.25,1), width 1.3s cubic-bezier(.7,0,.25,1), height 1.3s cubic-bezier(.7,0,.25,1), box-shadow .4s ease, border-radius 1.3s ease';
-  fly.classList.remove('centered'); fly.style.borderRadius = '0';
-  setRect(fly, { l: vw / 2 - big / 2, t: vh / 2 - big * .47, w: big, h: big });   // window centred on screen
+  // grow with a transform (scaling one painted layer) rather than resizing the card every frame:
+  // resizing re-lays-out and re-paints the paper textures each frame, which stutters on phones
+  const from = fly.getBoundingClientRect(), sc = big / from.width;
+  const dx = (vw / 2 - big / 2) - from.left, dy = (vh / 2 - big * .47) - from.top;   // window centred on screen
+  fly.style.transformOrigin = '0 0'; fly.style.willChange = 'transform';
+  fly.style.transition = reduce ? 'none' : 'transform 1.3s cubic-bezier(.7,0,.25,1), box-shadow .4s ease';
+  fly.classList.remove('centered');
+  void fly.offsetWidth;
   const photo = $('fly-img');
+  // where the photo will sit once the card has grown, so the background can land on it 1:1
+  const p0 = photo.getBoundingClientRect();
+  const pr = { left: from.left + dx + (p0.left - from.left) * sc, top: from.top + dy + (p0.top - from.top) * sc, width: p0.width * sc, height: p0.height * sc };
+  fly.style.transform = `translate3d(${dx}px, ${dy}px, 0) scale(${sc})`;
+  bgBox = m.match ? photoBox(photo, pr) : null;
+  const h = $('hazy');
+  const ready = prepDream(h, bgBox);                    // heavy prep happens now, while the zoom runs on its own
   await wait(reduce ? 0 : 1320);
-  bgBox = m.match ? photoBox(photo) : null;            // where the photo sits on screen, so the background lands on it 1:1
   placeHazy();
   // the photo dissolves, grain by grain, into the page's own dreamy background
-  const h = $('hazy');
   $('dream').style.zIndex = '7';                                   // the grains form on top of the photo
-  await dreamIn(h, 1200);
+  await runDream(await ready, 1200);
   h.classList.add('on', 'instant');
   fly.style.visibility = 'hidden';
   $('dream').className = 'dream'; $('dream').style.zIndex = '';
   buildItems(m);
+  if (m.items[0]) prepSpotify(m.items[0].song.spotify);
   $('scene').hidden = false; void $('scene').offsetWidth; $('scene').classList.add('loaded');
   fly.classList.add('gone'); fly.style.visibility = 'hidden';
   h.classList.add('dolly');
@@ -409,8 +420,8 @@ function crumble(el, dur) {
 
 // the rectangle the card photo's picture fills on screen (object-fit: cover + its object-position)
 let bgBox = null;
-function photoBox(img) {
-  const r = img.getBoundingClientRect(), iw = img.naturalWidth, ih = img.naturalHeight;
+function photoBox(img, rect) {
+  const r = rect || img.getBoundingClientRect(), iw = img.naturalWidth, ih = img.naturalHeight;
   if (!iw || !r.width) return null;
   const sc = Math.max(r.width / iw, r.height / ih), w = iw * sc, h = ih * sc;
   const [px, py] = getComputedStyle(img).objectPosition.split(' ').map((v) => parseFloat(v) / 100);
@@ -424,20 +435,30 @@ function placeHazy() {
 window.addEventListener('resize', () => { if (bgBox) { bgBox = null; placeHazy(); } });
 
 // the background appears one fine grain at a time
-async function dreamIn(src, dur) {
+// prepare the grain dissolve (decode, draw, read pixels) ahead of time; the slow part runs while the card is still growing
+async function prepDream(src, box) {
   const cv = $('dream');
-  const W = Math.round(window.innerWidth), H = Math.round(window.innerHeight);
+  const k = window.innerWidth < 800 ? 2 : 1;            // phones: half resolution, a quarter of the pixels to update
+  const W = Math.round(window.innerWidth / k), H = Math.round(window.innerHeight / k);
   try { await src.decode(); } catch (e) {}
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || !src.naturalWidth) return;
-  cv.width = W; cv.height = H;
-  const g = cv.getContext('2d');
-  const iw = src.naturalWidth, ih = src.naturalHeight, sc = Math.max(W / iw, H / ih);
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || !src.naturalWidth) return null;
+  const work = document.createElement('canvas'); work.width = W; work.height = H;
+  const g = work.getContext('2d', { willReadFrequently: true });
+  g.setTransform(1 / k, 0, 0, 1 / k, 0, 0);
+  const iw = src.naturalWidth, ih = src.naturalHeight, sc = Math.max(W * k / iw, H * k / ih);
   const dw = iw * sc, dh = ih * sc;
-  if (bgBox) g.drawImage(src, bgBox.l, bgBox.t, bgBox.w, bgBox.h);   // exactly over the card photo
-  else g.drawImage(src, (W - dw) * .5, (H - dh) * .62, dw, dh);   // same framing as the real background
+  if (box) g.drawImage(src, box.l, box.t, box.w, box.h);   // exactly over the card photo
+  else g.drawImage(src, (W * k - dw) * .5, (H * k - dh) * .62, dw, dh);   // same framing as the real background
   const img = g.getImageData(0, 0, W, H), px = img.data, n = W * H;
   const thr = new Float32Array(n);
   for (let q = 0; q < n; q++) { thr[q] = Math.random(); px[q * 4 + 3] = 0; }
+  return { cv, W, H, img, px, n, thr };
+}
+async function runDream(d, dur) {
+  if (!d) return;
+  const { cv, W, H, img, px, n, thr } = d;
+  cv.width = W; cv.height = H;
+  const g = cv.getContext('2d');
   g.putImageData(img, 0, 0);
   cv.className = 'dream on';
   const DUR = dur || 1300, SOFT = .12, start = performance.now();
@@ -453,6 +474,7 @@ async function dreamIn(src, dur) {
     })(start);
   });
 }
+async function dreamIn(src, dur) { return runDream(await prepDream(src, bgBox), dur); }
 
 async function exitMemory() {
   stopDream();
@@ -462,7 +484,7 @@ async function exitMemory() {
   $('memory').classList.add('closing');
   await wait(700);
   $('dream').className = 'dream'; $('fly-img').style.filter = ''; $('fly-img').style.transition = ''; $('fly-img').style.objectPosition = '';
-  const f = $('fly'); f.style.filter = ''; f.style.borderRadius = ''; f.style.visibility = ''; f.style.transition = ''; f.style.opacity = ''; f.style.transform = '';
+  const f = $('fly'); f.style.filter = ''; f.style.borderRadius = ''; f.style.visibility = ''; f.style.transition = ''; f.style.opacity = ''; f.style.transform = ''; f.style.transformOrigin = ''; f.style.willChange = '';
   $('memory').hidden = true; $('scene').hidden = true; $('scene').classList.remove('loaded');
   $('veil').classList.remove('on'); $('hazy').className = 'hazy'; bgBox = null; placeHazy(); $('zoom').className = 'zoom'; $('zoom').removeAttribute('style');
   $('items').innerHTML = '';
@@ -613,24 +635,39 @@ function startFloat() {
 let spApi = null, spCtl = null, spWanted = null;
 window.onSpotifyIframeApiReady = (api) => { spApi = api; if (spWanted) playSpotify(spWanted); };
 const spUri = (link) => { const m = String(link || '').match(/track[/:]([A-Za-z0-9]{22})/); return m ? 'spotify:track:' + m[1] : ''; };
+// the player is created as soon as a trip opens, so a tap on an object only has to swap the song and press play
+let wantPlay = false, wantT = null;
+function makeController(uri, cb) {
+  spApi.createController($('sp-embed'), { uri, width: '100%', height: 80 }, (c) => {
+    spCtl = c;
+    c.addListener('ready', () => { if (wantPlay) c.play(); });
+    // keep nudging play until it actually starts (the embed sometimes ignores the first request while loading)
+    c.addListener('playback_update', (e) => {
+      const d = e && e.data; if (!d) return;
+      if (!d.isPaused) wantPlay = false;
+      else if (wantPlay && !d.isBuffering) c.play();
+    });
+    if (cb) cb(c);
+  });
+}
+function prepSpotify(link) {
+  const uri = spUri(link);
+  if (!uri || spCtl) return;
+  if (!spApi) { spWanted = null; return; }
+  makeController(uri);
+}
 function playSpotify(link) {
   const uri = spUri(link);
   $('sp-wrap').hidden = !uri;
   $('sp-open').hidden = !uri; if (uri) $('sp-open').href = 'https://open.spotify.com/track/' + uri.split(':').pop();
   if (!uri) { if (spCtl) spCtl.pause(); return; }
   spWanted = link;
+  wantPlay = true; clearTimeout(wantT); wantT = setTimeout(() => { wantPlay = false; }, 5000);
   if (!spApi) return;                       // script still loading; plays when ready
-  if (!spCtl) {
-    spApi.createController($('sp-embed'), { uri, width: '100%', height: 80 }, (c) => {
-      spCtl = c;
-      c.addListener('ready', () => c.play());
-    });
-  } else {
-    spCtl.loadUri(uri);
-    setTimeout(() => spCtl.play(), 350);
-  }
+  if (!spCtl) makeController(uri, (c) => c.play());
+  else { spCtl.loadUri(uri); spCtl.play(); }
 }
-function stopSpotify() { spWanted = null; if (spCtl) spCtl.pause(); }
+function stopSpotify() { spWanted = null; wantPlay = false; if (spCtl) spCtl.pause(); }
 
 /* ---------- cd player + tag ---------- */
 let flipT1 = null, flipT2 = null, discT = null;

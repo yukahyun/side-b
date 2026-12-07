@@ -177,7 +177,7 @@ body.on-home .grain{opacity:0;transition:opacity .4s}
 @keyframes dolly{from{transform:scale(1)}to{transform:scale(1.06)}}
 .scene{position:absolute;inset:0;z-index:4}
 
-.explore{position:absolute;right:5%;top:28px;z-index:8;min-height:44px;padding:0 6px;border:0;background:none;color:#2A2624;font-size:24px;cursor:pointer;text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:6px;animation:mfade 1.2s ease backwards}
+.explore{position:absolute;left:4%;top:24px;z-index:8;min-height:44px;padding:0 6px;border:0;background:none;color:#2A2624;font-size:24px;cursor:pointer;text-decoration:none;animation:mfade 1.2s ease backwards}
 .explore:hover{opacity:.65}
 .explore:focus-visible,.mbtn:focus-visible,.pill:focus-visible,.disc-link:focus-visible{outline:2px dashed #2A2624;outline-offset:4px}
 @keyframes mfade{from{opacity:0;transform:translateY(10px)}}
@@ -264,14 +264,14 @@ body.on-home .grain{opacity:0;transition:opacity .4s}
   .readme-words h2{font-size:24px}
   .readme-words p{font-size:13.5px}
   .playercol{left:50%;top:96px;transform:translateX(-50%) scale(.55);transform-origin:top center;animation:none}
-  .explore{font-size:18px;top:10px;right:auto;left:10px}
+  .explore{font-size:18px;top:10px;left:10px}
 }
 @media (prefers-reduced-motion:reduce){
   .dx,.dy,.sw,.dolly,.sway,.disc,.story-in{animation:none}
 }
 
 /* ---- ux pass ---- */
-.sound{position:fixed;left:18px;bottom:14px;z-index:60;min-height:44px;padding:0 10px;border:0;background:none;color:#2A2624;font-size:18px;cursor:pointer;opacity:.7;text-decoration:none}
+.sound{position:fixed;right:18px;top:12px;z-index:60;min-height:44px;padding:0 10px;border:0;background:none;color:#2A2624;font-size:18px;cursor:pointer;opacity:.7;text-decoration:none}
 .sound::before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:#D24E66;margin-right:8px;vertical-align:middle}
 .sound.off::before{background:transparent;box-shadow:inset 0 0 0 1.5px #2A2624}
 .sound:hover,.sound:focus-visible{opacity:1}
@@ -285,5 +285,5 @@ body.on-home .grain{opacity:0;transition:opacity .4s}
   .hint{display:block;margin-top:10px;font-size:15px;color:#2A2624;opacity:0;transition:opacity .8s ease;font-family:'Gaegu',cursive}
   .hint.on{opacity:.75}
   #grid .stamp.printed{font-size:5cqw;letter-spacing:.16em}
-  .sound{font-size:16px;bottom:8px;left:8px}
+  .sound{font-size:16px;top:8px;right:8px}
 }
