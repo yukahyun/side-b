@@ -528,9 +528,12 @@ function startFloat() {
     const depth = parseFloat(el.style.getPropertyValue('--depth')) || 0;
     // a few slow waves at unrelated speeds per object, so the path never quite repeats
     const wave = () => [r(.035, .07), r(.09, .15), r(.17, .26)].map((f) => ({ f, p: r(0, 6.28) }));
-    return { node: el.querySelector('.dx'), depth, wx: wave(), wy: wave(), wr: wave(), amp: 1.15 - depth * .55 };
+    return { el, node: el.querySelector('.dx'), depth, wx: wave(), wy: wave(), wr: wave(), amp: 1.15 - depth * .55 };
   });
   const t0 = performance.now();
+  // now and then one memory slips: it dims and blurs for a few seconds, then comes back. never two at once
+  const FADE = 5.5;
+  let fading = null, fadeAt = 9 + Math.random() * 6;
   (function frame(now) {
     if (!els.length || !els[0].node.isConnected) return;
     const t = (now - t0) / 1000;
@@ -542,6 +545,22 @@ function startFloat() {
       const y = sum(o.wy) * 24 * o.amp - look.y * (8 + near * 34);
       const rot = sum(o.wr) * 3.2;
       o.node.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) rotate(${rot.toFixed(2)}deg)`;
+    }
+    if (!fading && t > fadeAt) {
+      const pool = els.filter((o) => !o.el.classList.contains('hot') && !o.el.classList.contains('sel'));
+      if (pool.length) fading = { o: pool[Math.floor(Math.random() * pool.length)], start: t };
+      else fadeAt = t + 3;
+    }
+    if (fading) {
+      const k = (t - fading.start) / FADE;
+      const held = fading.o.el.classList.contains('hot') || fading.o.el.classList.contains('sel');
+      if (k >= 1 || held) {
+        fading.o.el.style.setProperty('--fade', '0');
+        fading = null; fadeAt = t + 12 + Math.random() * 14;
+      } else {
+        const v = Math.sin(Math.PI * k) ** 2;               // eases out of focus, lingers, eases back
+        fading.o.el.style.setProperty('--fade', v.toFixed(3));
+      }
     }
     floatRAF = requestAnimationFrame(frame);
   })(t0);

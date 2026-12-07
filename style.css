@@ -238,8 +238,8 @@ body.on-home .grain{opacity:0;transition:opacity .4s}
 /* the drift is driven from script now: one wandering path per object instead of looping keyframes */
 .items .dx,.items .dy,.items .sw{animation:none;will-change:transform}
 /* depth of field: far objects sit a little smaller, softer and paler */
-.mwrap{scale:calc(1 - var(--depth,0) * .14);filter:blur(calc(var(--depth,0) * 1.6px)) saturate(calc(1 - var(--depth,0) * .2));opacity:calc(1 - var(--depth,0) * .16);
-  transition:filter .7s ease,opacity .7s ease,scale .7s cubic-bezier(.2,.8,.2,1)}
+.mwrap{scale:calc(1 - var(--depth,0) * .14);filter:blur(calc(var(--depth,0) * 1.6px + var(--fade,0) * 5px)) saturate(calc(1 - var(--depth,0) * .2 - var(--fade,0) * .35));opacity:calc(1 - var(--depth,0) * .16 - var(--fade,0) * .5);
+  transition:filter .5s ease,opacity .5s ease,scale .7s cubic-bezier(.2,.8,.2,1)}
 /* hovering one pulls it into focus and lets the rest drift back */
 .items.focus .mitem:not(.hot) .mwrap{filter:blur(3.5px) saturate(.75);opacity:.62}
 .items.focus .mitem.hot .mwrap{filter:none;opacity:1;scale:1}
