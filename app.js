@@ -546,21 +546,23 @@ function startFloat() {
       const rot = sum(o.wr) * 3.2;
       o.node.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) rotate(${rot.toFixed(2)}deg)`;
     }
+    // a small wave: 2–3 memories slip one after another, each a beat behind the last
+    const busy = (o) => o.el.classList.contains('hot') || o.el.classList.contains('sel');
     if (!fading && t > fadeAt) {
-      const pool = els.filter((o) => !o.el.classList.contains('hot') && !o.el.classList.contains('sel'));
-      if (pool.length) fading = { o: pool[Math.floor(Math.random() * pool.length)], start: t };
+      const pool = els.filter((o) => !busy(o)).sort(() => Math.random() - .5);
+      const n = Math.min(pool.length, 2 + (Math.random() < .5 ? 1 : 0));
+      if (n) { let at = t; fading = pool.slice(0, n).map((o) => ({ o, start: (at += (o === pool[0] ? 0 : 1.1 + Math.random() * .7)) })); }
       else fadeAt = t + 3;
     }
     if (fading) {
-      const k = (t - fading.start) / FADE;
-      const held = fading.o.el.classList.contains('hot') || fading.o.el.classList.contains('sel');
-      if (k >= 1 || held) {
-        fading.o.el.style.setProperty('--fade', '0');
-        fading = null; fadeAt = t + 12 + Math.random() * 14;
-      } else {
-        const v = Math.sin(Math.PI * k) ** 2;               // eases out of focus, lingers, eases back
-        fading.o.el.style.setProperty('--fade', v.toFixed(3));
+      let live = 0;
+      for (const f of fading) {
+        const k = (t - f.start) / FADE;
+        if (k >= 1 || busy(f.o)) { f.o.el.style.setProperty('--fade', '0'); if (k < 1) f.start = -1e9; continue; }
+        live++;
+        f.o.el.style.setProperty('--fade', k <= 0 ? '0' : (Math.sin(Math.PI * k) ** 2).toFixed(3));
       }
+      if (!live) { fading = null; fadeAt = t + 12 + Math.random() * 14; }
     }
     floatRAF = requestAnimationFrame(frame);
   })(t0);
