@@ -659,7 +659,6 @@ function prepSpotify(link) {
 function playSpotify(link) {
   const uri = spUri(link);
   $('sp-wrap').hidden = !uri;
-  $('sp-open').hidden = !uri; if (uri) $('sp-open').href = 'https://open.spotify.com/track/' + uri.split(':').pop();
   if (!uri) { if (spCtl) spCtl.pause(); return; }
   spWanted = link;
   wantPlay = true; clearTimeout(wantT); wantT = setTimeout(() => { wantPlay = false; }, 5000);
@@ -684,7 +683,7 @@ function fitPlayer() {
 window.addEventListener('resize', fitPlayer);
 
 function fillTag(i) {
-  if (i < 0) { $('tag-idle').hidden = false; $('tag-playing').hidden = true; $('sp-wrap').hidden = true; $('sp-open').hidden = true; fitPlayer(); return; }
+  if (i < 0) { $('tag-idle').hidden = false; $('tag-playing').hidden = true; $('sp-wrap').hidden = true; fitPlayer(); return; }
   const it = current.items[i];
   $('np-label').textContent = it.label || ''; $('np-label').hidden = !it.label; $('np-note').textContent = it.note;
   $('tag-idle').hidden = true; $('tag-playing').hidden = false;

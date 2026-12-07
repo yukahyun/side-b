@@ -280,7 +280,6 @@ body.on-home .grain{opacity:0;transition:opacity .4s}
 .soon{position:absolute;z-index:3;white-space:nowrap;left:66%;top:56%;translate:-50% -50%;rotate:-6deg;padding:.6cqw 2.4cqw;border:.5cqw solid #D24E66;border-radius:1.2cqw;color:#D24E66;font:700 4.2cqw/1.2 'Courier New',monospace;letter-spacing:.12em;text-transform:uppercase;opacity:.92;filter:url(#ink);pointer-events:none;background:rgba(247,245,240,.7)}
 .cell.nudge .slide{animation:nudge .45s cubic-bezier(.3,.7,.2,1)}
 @keyframes nudge{30%{transform:translateX(-5px) rotate(-1.2deg)}60%{transform:translateX(4px) rotate(.8deg)}}
-.sp-open{display:inline-block;margin:2px 0 4px;color:#2A2624;text-decoration:underline;text-underline-offset:3px;min-height:28px}
 @media (max-width:760px){
   .hint{display:block;margin-top:10px;font-size:15px;color:#2A2624;opacity:0;transition:opacity .8s ease;font-family:'Gaegu',cursive}
   .hint.on{opacity:.75}
