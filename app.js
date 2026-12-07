@@ -44,6 +44,10 @@ const MEMORIES = {
 // homepage: slides scattered like a loose pile. x/y are % of the table, r is the tilt in degrees.
 // blank mounts (id null) are empty slides waiting for future memories.
 const PAPERS = ['#F6F3EC', '#EDE6D6', '#F9F8F4', '#E8E6E1', '#F3EEE3', '#E4DED2', '#F7F4EE', '#ECE9E3'];
+// slides in focus whose memory page isn't built yet: shown on the pile, not openable
+const UPCOMING = {
+  sapporo: { title: "let's go to sapporo", card: { num: '02', date: '02.26', stamp: "let's go to sapporo", printed: true, photo: 'assets/sapporo-photo.jpg', pos: '50% 74%' } },
+};
 const SCATTER = [
   { id: null,     x: 17, y: 27, r: -17, z: 1, m: { x: 75, y: 16, r: 11 },  print: 'plain',   num: '05', date: 'SEP 81', look: 'sage' },
   { id: null,     x: 43, y: 15, r: 4,   z: 2, m: null,                     print: 'color',   num: '14', date: '' },
@@ -51,7 +55,7 @@ const SCATTER = [
   { id: 'taiwan', x: 34, y: 55, r: -7,  z: 4, m: { x: 29, y: 19, r: -7 },  print: 'side' },
   { id: 'readme', x: 64, y: 47, r: 3,   z: 3, m: { x: 70, y: 45, r: 3 },   print: 'side' },
   { id: null,     x: 13, y: 79, r: 11,  z: 2, m: { x: 25, y: 84, r: 6 },   print: 'blue',    num: '20', date: '', look: 'blue' },
-  { id: null,     x: 53, y: 84, r: -12, z: 3, m: { x: 72, y: 77, r: -2 },  print: 'subject', num: '', date: '' },
+  { id: 'sapporo', x: 53, y: 84, r: -12, z: 3, m: { x: 72, y: 77, r: -2 }, print: 'side' },
   { id: null,     x: 85, y: 69, r: 16,  z: 2, m: null,                     print: 'order',   num: '18', date: 'AUG 81', look: 'aged' },
 ];
 // small per-card differences so no two mounts look machine-made: corner radius, age stain, ink offset/fade
@@ -226,9 +230,9 @@ function buildGrid() {
       btn.className = 'slide card-light';
       btn.style.cssText = wearStyle(k, paperBg);
       inner = paper(k) + PRINTS[spot.print];
-      const c = MEMORIES[id].card;
-      btn.setAttribute('aria-label', 'Open memory: ' + MEMORIES[id].title);
-      inner += `<div class="labels stamped" aria-hidden="true"><span>${c.num}</span><span>${c.date}</span></div><div class="win"><img src="${c.photo}" alt=""><span class="holo"></span></div><p class="stamp${c.printed ? ' printed' : ''}" aria-hidden="true">${c.stamp}</p>`;
+      const mem = MEMORIES[id] || UPCOMING[id], c = mem.card;
+      btn.setAttribute('aria-label', UPCOMING[id] ? mem.title + ' (coming soon)' : 'Open memory: ' + mem.title);
+      inner += `<div class="labels stamped" aria-hidden="true"><span>${c.num}</span><span>${c.date}</span></div><div class="win"><img src="${c.photo}" alt=""${c.pos ? ` style="object-position:${c.pos}"` : ''}><span class="holo"></span></div><p class="stamp${c.printed ? ' printed' : ''}" aria-hidden="true">${c.stamp}</p>`;
     }
     btn.innerHTML = inner;
     // a mount with an open window: the film sits behind it and both move together on hover
@@ -254,11 +258,12 @@ function buildGrid() {
     });
     cell.addEventListener('pointerleave', () => { reset(); hideTip(); });
     // hover focus: the rest of the pile goes soft and a small label floats above this one
-    const tipText = id === 'readme' ? 'read me' : MEMORIES[id].title;
+    const tipText = id === 'readme' ? 'read me' : UPCOMING[id] ? 'coming soon' : MEMORIES[id].title;
     cell.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse' && !cell.dataset.busy) showTip(cell, tipText, e); });
     cell.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse' && !cell.dataset.busy) moveTip(cell, e); });
     btn.addEventListener('click', () => {
       if (id === 'readme') openReadme();
+      else if (UPCOMING[id]) sfx.tap();
       else enterMemory(id, cell, btn, k);
     });
   });
