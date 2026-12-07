@@ -487,10 +487,10 @@ function buildItems(m) {
         </div>
       </div>`;
     const b = el.querySelector('.mbtn');
-    b.addEventListener('pointerenter', () => { if (!el.classList.contains('hot')) sfx.tick(); el.classList.add('hot'); wrap.classList.add('focus'); });
-    b.addEventListener('pointerleave', () => { el.classList.remove('hot'); wrap.classList.remove('focus'); });
-    b.addEventListener('focus', () => { el.classList.add('hot'); wrap.classList.add('focus'); });
-    b.addEventListener('blur', () => { el.classList.remove('hot'); wrap.classList.remove('focus'); });
+    b.addEventListener('pointerenter', () => { if (!el.classList.contains('hot')) sfx.tick(); el.classList.add('hot'); });
+    b.addEventListener('pointerleave', () => { el.classList.remove('hot'); });
+    b.addEventListener('focus', () => { el.classList.add('hot'); });
+    b.addEventListener('blur', () => { el.classList.remove('hot'); });
     b.addEventListener('click', () => { if (track !== i) setTrack(i); });
     wrap.append(el);
   });
