@@ -22,7 +22,7 @@ const MEMORIES = {
     background: 'assets/taiwan-hazy.webp',
     title: 'summer days in taiwan',
     date: '10.2026',
-    blurb: 'a trip where i woke up excited for each new day. our days were packed with new experiences, yummy cheap bites, and great company :)',
+    blurb: 'pushed off the start of fall by spending a hot, humid week in taiwan. my days were filled with cheap yummy bites, fun adventures, and great company :) it was quite a healing trip, and the perfect way to close out my summer.',
     items: [
       { name: 'the balls', img: 'assets/balls.webp', label: 'location · hayashi dept store',
         note: 'we spent so much time wandering through every floor of this department store, wanting to buy everything we saw. it was such a nice, cool break from the heat and humidity.', z: 5,
