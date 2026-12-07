@@ -13,6 +13,8 @@ const MEMORIES = {
     date: '02/2026',
     blurb: '',
     hint: '(objects from this trip are on their way)',
+    match: true,      // the background is the same frame as the card photo: line them up exactly
+    cat: false,       // no cat on this page's cd player
     items: [],
   },
   taiwan: {
@@ -324,6 +326,7 @@ async function enterMemory(id, cell, btn, k) {
 
   // the slide grows until its photo window fills the whole screen, then the photo melts into the place
   $('mem-title').textContent = m.title; $('mem-date').textContent = m.date; $('mem-blurb').textContent = m.blurb; $('mem-blurb').hidden = !m.blurb;
+  document.querySelector('.cat').hidden = m.cat === false;
   $('idle-hint').textContent = m.hint || '(click an object to relive a piece of this trip)';
   setTrack(-1, true);
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -334,6 +337,8 @@ async function enterMemory(id, cell, btn, k) {
   setRect(fly, { l: vw / 2 - big / 2, t: vh / 2 - big * .47, w: big, h: big });   // window centred on screen
   const photo = $('fly-img');
   await wait(reduce ? 0 : 1320);
+  bgBox = m.match ? photoBox(photo) : null;            // where the photo sits on screen, so the background lands on it 1:1
+  placeHazy();
   // the photo dissolves, grain by grain, into the page's own dreamy background
   const h = $('hazy');
   $('dream').style.zIndex = '7';                                   // the grains form on top of the photo
@@ -378,6 +383,22 @@ function crumble(el, dur) {
   grain(el, 'out', dur || 1000, 7).then(() => { el.style.transition = 'none'; el.classList.add('gone'); el.style.visibility = 'hidden'; el.style.filter = ''; });
 }
 
+// the rectangle the card photo's picture fills on screen (object-fit: cover + its object-position)
+let bgBox = null;
+function photoBox(img) {
+  const r = img.getBoundingClientRect(), iw = img.naturalWidth, ih = img.naturalHeight;
+  if (!iw || !r.width) return null;
+  const sc = Math.max(r.width / iw, r.height / ih), w = iw * sc, h = ih * sc;
+  const [px, py] = getComputedStyle(img).objectPosition.split(' ').map((v) => parseFloat(v) / 100);
+  return { l: r.left + (r.width - w) * px, t: r.top + (r.height - h) * py, w, h };
+}
+function placeHazy() {
+  const h = $('hazy').style;
+  if (bgBox) Object.assign(h, { left: bgBox.l + 'px', top: bgBox.t + 'px', width: bgBox.w + 'px', height: bgBox.h + 'px', right: 'auto', bottom: 'auto', objectFit: 'fill' });
+  else ['left', 'top', 'width', 'height', 'right', 'bottom', 'objectFit'].forEach((k) => (h[k] = ''));
+}
+window.addEventListener('resize', () => { if (bgBox) { bgBox = null; placeHazy(); } });
+
 // the background appears one fine grain at a time
 async function dreamIn(src, dur) {
   const cv = $('dream');
@@ -388,7 +409,8 @@ async function dreamIn(src, dur) {
   const g = cv.getContext('2d');
   const iw = src.naturalWidth, ih = src.naturalHeight, sc = Math.max(W / iw, H / ih);
   const dw = iw * sc, dh = ih * sc;
-  g.drawImage(src, (W - dw) * .5, (H - dh) * .62, dw, dh);   // same framing as the real background
+  if (bgBox) g.drawImage(src, bgBox.l, bgBox.t, bgBox.w, bgBox.h);   // exactly over the card photo
+  else g.drawImage(src, (W - dw) * .5, (H - dh) * .62, dw, dh);   // same framing as the real background
   const img = g.getImageData(0, 0, W, H), px = img.data, n = W * H;
   const thr = new Float32Array(n);
   for (let q = 0; q < n; q++) { thr[q] = Math.random(); px[q * 4 + 3] = 0; }
@@ -418,7 +440,7 @@ async function exitMemory() {
   $('dream').className = 'dream'; $('fly-img').style.filter = ''; $('fly-img').style.transition = ''; $('fly-img').style.objectPosition = '';
   const f = $('fly'); f.style.filter = ''; f.style.borderRadius = ''; f.style.visibility = ''; f.style.transition = ''; f.style.opacity = ''; f.style.transform = '';
   $('memory').hidden = true; $('scene').hidden = true; $('scene').classList.remove('loaded');
-  $('veil').classList.remove('on'); $('hazy').className = 'hazy'; $('zoom').className = 'zoom'; $('zoom').removeAttribute('style');
+  $('veil').classList.remove('on'); $('hazy').className = 'hazy'; bgBox = null; placeHazy(); $('zoom').className = 'zoom'; $('zoom').removeAttribute('style');
   $('items').innerHTML = '';
   if (lastBtn) { lastBtn.style.visibility = ''; lastBtn.style.transform = ''; lastBtn.classList.remove('up'); }
   if (lastCell) { delete lastCell.dataset.busy; lastCell.classList.remove('lifted'); }
