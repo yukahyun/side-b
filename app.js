@@ -320,15 +320,15 @@ async function enterMemory(id, cell, btn, k) {
   setRect(fly, { l: vw / 2 - big / 2, t: vh / 2 - big * .47, w: big, h: big });   // window centred on screen
   const photo = $('fly-img');
   await wait(reduce ? 0 : 2050);
-  // the photo softens and dissolves into the page's own background
-  const h = $('hazy'); h.classList.add('on', 'instant');
-  photo.style.transition = 'filter 2.2s ease';
-  photo.style.filter = 'contrast(.84) saturate(1.35) brightness(1.06) blur(14px)';
-  fly.style.transition = 'opacity 2.2s ease .3s'; fly.style.opacity = '0';
-  await wait(reduce ? 0 : 900);
+  // the photo dissolves, grain by grain, into the page's own dreamy background
+  const h = $('hazy');
+  $('dream').style.zIndex = '7';                                   // the grains form on top of the photo
+  await dreamIn(h, 2200);
+  h.classList.add('on', 'instant');
+  fly.style.visibility = 'hidden';
+  $('dream').className = 'dream'; $('dream').style.zIndex = '';
   buildItems(m);
   $('scene').hidden = false; void $('scene').offsetWidth; $('scene').classList.add('loaded');
-  await wait(reduce ? 0 : 1700);
   fly.classList.add('gone'); fly.style.visibility = 'hidden';
   h.classList.add('dolly');
   $('explore').focus({ preventScroll: true });
@@ -365,7 +365,7 @@ function crumble(el, dur) {
 }
 
 // the background appears one fine grain at a time
-async function dreamIn(src) {
+async function dreamIn(src, dur) {
   const cv = $('dream');
   const W = Math.round(window.innerWidth), H = Math.round(window.innerHeight);
   try { await src.decode(); } catch (e) {}
@@ -380,7 +380,7 @@ async function dreamIn(src) {
   for (let q = 0; q < n; q++) { thr[q] = Math.random(); px[q * 4 + 3] = 0; }
   g.putImageData(img, 0, 0);
   cv.className = 'dream on';
-  const DUR = 1300, SOFT = .12, start = performance.now();
+  const DUR = dur || 1300, SOFT = .12, start = performance.now();
   await new Promise((done) => {
     (function frame(now) {
       const t = Math.min(1, (now - start) / DUR) * (1 + SOFT);
