@@ -309,21 +309,28 @@ async function enterMemory(id, cell, btn, k) {
   $('veil').classList.add('on');
   await wait(860);
 
-  // timed to the soundtrack: the card crumbles on the first swell,
-  // a quiet white pause, then the street forms on the second swell
+  // the slide grows until its photo window fills the whole screen, then the photo melts into the place
   $('mem-title').textContent = m.title; $('mem-date').textContent = m.date; $('mem-blurb').textContent = m.blurb;
   setTrack(-1, true);
-  await wait(300);
-  crumble(fly, 2000);
-  await wait(3700);
-  const formed = dreamIn($('hazy'));
-  await wait(450);
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  await wait(reduce ? 0 : 300);
+  const big = Math.max(vw / .72, vh / .5) * 1.02;                       // the window is 72% x 50% of the card
+  fly.style.transition = reduce ? 'none' : 'left 2s cubic-bezier(.7,0,.25,1), top 2s cubic-bezier(.7,0,.25,1), width 2s cubic-bezier(.7,0,.25,1), height 2s cubic-bezier(.7,0,.25,1), box-shadow .6s ease, border-radius 2s ease';
+  fly.classList.remove('centered'); fly.style.borderRadius = '0';
+  setRect(fly, { l: vw / 2 - big / 2, t: vh / 2 - big * .47, w: big, h: big });   // window centred on screen
+  const photo = $('fly-img'); photo.style.objectPosition = '50% 50%';
+  await wait(reduce ? 0 : 2050);
+  // the photo softens and dissolves into the page's own background
+  const h = $('hazy'); h.classList.add('on', 'instant');
+  photo.style.transition = 'filter 2.2s ease';
+  photo.style.filter = 'contrast(.84) saturate(1.35) brightness(1.06) blur(14px)';
+  fly.style.transition = 'opacity 2.2s ease .3s'; fly.style.opacity = '0';
+  await wait(reduce ? 0 : 900);
   buildItems(m);
   $('scene').hidden = false; void $('scene').offsetWidth; $('scene').classList.add('loaded');
-  await formed;
-  fly.classList.add('gone');
-  $('hazy').classList.add('on', 'instant'); $('dream').className = 'dream';
-  $('hazy').classList.add('dolly');
+  await wait(reduce ? 0 : 1700);
+  fly.classList.add('gone'); fly.style.visibility = 'hidden';
+  h.classList.add('dolly');
   $('explore').focus({ preventScroll: true });
   busy = false;
 }
@@ -394,7 +401,8 @@ async function exitMemory() {
   sfx.tap(); stopSpotify();
   $('memory').classList.add('closing');
   await wait(700);
-  $('dream').className = 'dream'; const f = $('fly'); f.style.filter = ''; f.style.visibility = ''; f.style.transition = '';
+  $('dream').className = 'dream'; $('fly-img').style.filter = ''; $('fly-img').style.transition = ''; $('fly-img').style.objectPosition = '';
+  const f = $('fly'); f.style.filter = ''; f.style.borderRadius = ''; f.style.visibility = ''; f.style.transition = ''; f.style.opacity = ''; f.style.transform = '';
   $('memory').hidden = true; $('scene').hidden = true; $('scene').classList.remove('loaded');
   $('veil').classList.remove('on'); $('hazy').className = 'hazy'; $('zoom').className = 'zoom'; $('zoom').removeAttribute('style');
   $('items').innerHTML = '';
