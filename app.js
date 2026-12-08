@@ -24,7 +24,7 @@ const MEMORIES = {
       { name: 'the marbles', img: 'assets/sapporo-marbles.webp', label: '', note: '', z: 3,
         pos: { left: '74%', top: '22%', size: 'min(250px, 26vw)' }, mpos: { left: '85%', top: '18%', size: '28vw' } },
       { name: 'the lemon drink', img: 'assets/sapporo-lemon.webp', label: '', note: '', z: 2, tilt: '8deg',
-        pos: { left: '24%', top: '24%', size: 'min(140px, 13vw)' }, mpos: { left: '14%', top: '18%', size: '17vw' } },
+        pos: { left: '24%', top: '27%', size: 'min(300px, 24vw)' }, mpos: { left: '13%', top: '18%', size: '40vw' } },
     ],
   },
   taiwan: {
