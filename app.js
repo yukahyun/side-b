@@ -7,7 +7,7 @@
    ============================================================ */
 const MEMORIES = {
   sapporo: {
-    card: { num: '02', date: '02.26', stamp: 'snowboarding in japan', printed: true, photo: 'assets/sapporo-photo.jpg', pos: '50% 50%', bw: true },
+    card: { num: '02', date: '02.26', stamp: 'snowboarding in japan', printed: true, photo: 'assets/sapporo-photo.jpg', pos: '50% 50%' },
     background: 'assets/sapporo-hazy.webp',
     title: 'snowboarding in japan',
     date: '02.2026',
