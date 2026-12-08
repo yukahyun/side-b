@@ -25,6 +25,8 @@ const MEMORIES = {
         pos: { left: '74%', top: '22%', size: 'min(250px, 26vw)' }, mpos: { left: '85%', top: '18%', size: '28vw' } },
       { name: 'the lemon drink', img: 'assets/sapporo-lemon.webp', label: '', note: '', z: 2, tilt: '8deg',
         pos: { left: '24%', top: '27%', size: 'min(300px, 24vw)' }, mpos: { left: '13%', top: '18%', size: '40vw' } },
+      { name: 'the bear', img: 'assets/sapporo-bear.webp', label: '', note: '', z: 4, tilt: '-6deg',
+        pos: { left: 'max(88%, calc(50% + 420px))', top: '46%', size: 'min(190px, 15vw)' }, mpos: { left: '76%', top: '73%', size: '30vw' } },
     ],
   },
   taiwan: {
