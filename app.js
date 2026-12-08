@@ -12,10 +12,20 @@ const MEMORIES = {
     title: 'snowboarding in japan',
     date: '02.2026',
     blurb: '',
-    hint: '(objects from this trip are on their way)',
     match: true,      // the background is the same frame as the card photo: line them up exactly
     cat: false,       // no cat on this page's cd player
-    items: [],
+    phoneH: 920,
+    items: [
+      // songs, places and stories still to come: each object turns the tag but plays nothing yet
+      { name: 'the car', img: 'assets/sapporo-car.webp', label: '', note: '', z: 5,
+        pos: { left: '23%', top: '72%', size: 'min(360px, 34vw)' }, mpos: { left: '28%', top: '71%', size: '48vw' } },
+      { name: 'the vending machines', img: 'assets/sapporo-vending.webp', label: '', note: '', z: 4,
+        pos: { left: 'max(76%, calc(50% + 320px))', top: '76%', size: 'min(400px, 38vw)' }, mpos: { left: '72%', top: '88%', size: '50vw' } },
+      { name: 'the marbles', img: 'assets/sapporo-marbles.webp', label: '', note: '', z: 3,
+        pos: { left: '74%', top: '22%', size: 'min(250px, 26vw)' }, mpos: { left: '85%', top: '18%', size: '28vw' } },
+      { name: 'the lemon drink', img: 'assets/sapporo-lemon.webp', label: '', note: '', z: 2, tilt: '8deg',
+        pos: { left: '24%', top: '24%', size: 'min(140px, 13vw)' }, mpos: { left: '14%', top: '18%', size: '17vw' } },
+    ],
   },
   taiwan: {
     card: { num: '01', date: '10.26', stamp: 'summer days in taiwan', printed: true, photo: 'assets/taiwan-photo.jpg' },
@@ -539,7 +549,7 @@ function buildItems(m) {
     el.style.left = p.left; el.style.top = p.top; el.style.width = p.size;
     if (it.tilt) el.style.rotate = it.tilt;
     el.style.zIndex = it.z || 3;
-    const songLabel = `${it.song.title} — ${it.song.artist}`;
+    const songLabel = it.song ? `${it.song.title} — ${it.song.artist}` : it.name;
     el.innerHTML = `
       <div class="mitem-in">
         <div class="dx" style="animation-duration:${d.dx}s;animation-delay:${-i * 4.3}s;--ax:${d.ax}px">
@@ -694,7 +704,8 @@ window.addEventListener('resize', fitPlayer);
 function fillTag(i) {
   if (i < 0) { $('tag-idle').hidden = false; $('tag-playing').hidden = true; $('sp-wrap').hidden = true; fitPlayer(); return; }
   const it = current.items[i];
-  $('np-label').textContent = it.label || ''; $('np-label').hidden = !it.label; $('np-note').textContent = it.note;
+  $('np-label').textContent = it.label || ''; $('np-label').hidden = !it.label; $('np-note').textContent = it.note || '(the story for this one is on its way)';
+  $('np-head').hidden = !it.song;
   $('tag-idle').hidden = true; $('tag-playing').hidden = false;
   // the story eases in once the tag has turned around
   ['np-label', 'np-note'].forEach((id) => { const el = $(id); el.classList.remove('story-in'); void el.offsetWidth; el.classList.add('story-in'); });
@@ -715,6 +726,13 @@ function setTrack(i, silent) {
   // the tag spins on its string; the words change while it's edge-on
   const flip = $('tag-flip');
   flip.classList.remove('flip'); void flip.offsetWidth; flip.classList.add('flip');
+  if (!it.song) {                                      // no song picked yet: just turn the tag, leave the player empty
+    stopSpotify(); $('sp-wrap').hidden = true;
+    flipT1 = setTimeout(() => fillTag(i), 340);
+    flipT2 = setTimeout(() => flip.classList.remove('flip'), 760);
+    disc.hidden = true; $('sheen').hidden = true; link.hidden = true; $('spindle').hidden = false;
+    return;
+  }
   playSpotify(it.song.spotify);
   flipT1 = setTimeout(() => fillTag(i), 340);
   flipT2 = setTimeout(() => flip.classList.remove('flip'), 760);
