@@ -9,6 +9,7 @@ const MEMORIES = {
   sapporo: {
     card: { num: '02', date: '02.26', stamp: 'snowboarding in japan', printed: true, photo: 'assets/sapporo-photo.jpg', pos: '50% 50%' },
     background: 'assets/sapporo-hazy.webp',
+    match: true,      // the background is the same frame as the card photo: line them up exactly
     title: 'snowboarding in japan',
     date: '02.2026',
     blurb: '',
