@@ -7,12 +7,11 @@
    ============================================================ */
 const MEMORIES = {
   sapporo: {
-    card: { num: '02', date: '02.26', stamp: 'shall we go to sapporo?', printed: true, photo: 'assets/sapporo-photo.jpg', pos: '50% 74%', bw: true },
+    card: { num: '02', date: '02.26', stamp: 'snowboarding in japan', printed: true, photo: 'assets/sapporo-photo.jpg', pos: '50% 50%', bw: true },
     background: 'assets/sapporo-hazy.webp',
     title: 'snowboarding in japan',
     date: '02.2026',
     blurb: '',
-    match: true,      // the background is the same frame as the card photo: line them up exactly
     cat: false,       // no cat on this page's cd player
     phoneH: 920,
     items: [
