@@ -18,6 +18,7 @@ const MEMORIES = {
     items: [
       // songs, places and stories still to come: each object turns the tag but plays nothing yet
       { name: 'the car', img: 'assets/sapporo-car.webp', label: '', note: '', z: 5,
+        song: { title: 'Can You Understand', artist: 'Mind Combined, PEEJAY, JINBO the SuperFreak', cover: 'https://i.scdn.co/image/ab67616d00001e02032def96150e601d1d5963c3', spotify: 'https://open.spotify.com/track/79TRgOuTN7HkVSPQniV7Sb' },
         pos: { left: '23%', top: '72%', size: 'min(360px, 34vw)' }, mpos: { left: '28%', top: '71%', size: '48vw' } },
       { name: 'the vending machines', img: 'assets/sapporo-vending.webp', label: '', note: '', z: 4,
         pos: { left: 'max(76%, calc(50% + 320px))', top: '76%', size: 'min(400px, 38vw)' }, mpos: { left: '72%', top: '88%', size: '50vw' } },
