@@ -22,6 +22,7 @@ const MEMORIES = {
       { name: 'the vending machines', img: 'assets/sapporo-vending.webp', label: '', note: '', z: 4,
         pos: { left: 'max(76%, calc(50% + 320px))', top: '76%', size: 'min(400px, 38vw)' }, mpos: { left: '72%', top: '88%', size: '50vw' } },
       { name: 'the marbles', img: 'assets/sapporo-marbles.webp', label: '', note: '', z: 3,
+        song: { title: 'Teenage Blue', artist: 'Dreamgirl', cover: 'https://i.scdn.co/image/ab67616d00001e02b25c40c873df70e28499c495', spotify: 'https://open.spotify.com/track/6oWXWkwHKREYlBNuBCitFP' },
         pos: { left: '74%', top: '22%', size: 'min(250px, 26vw)' }, mpos: { left: '85%', top: '18%', size: '28vw' } },
       { name: 'the lemon drink', img: 'assets/sapporo-lemon.webp', label: '', note: '', z: 2, tilt: '8deg',
         pos: { left: '24%', top: '27%', size: 'min(300px, 24vw)' }, mpos: { left: '13%', top: '18%', size: '40vw' } },
